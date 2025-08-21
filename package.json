@@ -1,0 +1,26 @@
+{
+  "name": "pintrast",
+  "version": "1.0.0",
+  "description": "This is a Pinterest scraper with a backend built in Node.js and a frontend built in EJS",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Appsqueeze-Technologies/Pinterest-Scraper.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Appsqueeze-Technologies/Pinterest-Scraper/issues"
+  },
+  "homepage": "https://github.com/Appsqueeze-Technologies/Pinterest-Scraper#readme",
+  "dependencies": {
+    "axios": "^1.11.0",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "path": "^0.12.7",
+    "puppeteer": "^24.17.0"
+  }
+}
