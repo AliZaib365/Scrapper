@@ -7,7 +7,6 @@
   <title>Pinterest Scrapper</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/styles.css">
-
 </head>
 
 <body>
@@ -48,12 +47,13 @@
   <template id="urlRowTemplate">
     <div class="url-row">
       <span class="url-label"></span>
-      <input type="text" class="url-input" placeholder="Enter streaming URL" required>
+      <!-- Set type to url, add pattern for validation -->
+      <input type="url" class="url-input" placeholder="Enter streaming URL" required pattern="https?://.+">
       <button type="button" class="remove-btn">Remove</button>
     </div>
   </template>
 
-  <script src="assets/js/script.js"></script>
+<script src="assets/js/script.js"></script>
 </body>
 
 </html>
