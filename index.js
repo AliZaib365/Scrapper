@@ -10,13 +10,16 @@ const PORT = 3000;
 app.use(express.json());
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
-
+const baseUrl = 'https://pindown.io/';
 
 app.get('/', (req, res) => {
 
     res.sendFile(path.join(__dirname, 'index.html'));
 
 })
+
+
+
 
 // Function to scrape links from a single URL
 const scrapeLinksFromUrl = async (url) => {
@@ -57,16 +60,48 @@ const scrapeLinksFromUrl = async (url) => {
     }
 };
 
+
 app.post('/scrape', async (req, res) => {
 
     const { name, urls } = req.body;
 
-    const formattedUrls = urls.map(link => ({
+    const jsonData = urls.map(link => ({
         link,
         title: name
     }));
 
-    res.json({ Urls: formattedUrls });
+    try {
+        const startTime = Date.now();
+
+        if (!Array.isArray(jsonData) || jsonData.length === 0) {
+            return res.status(400).json({ error: 'No URLs found in the input.' });
+        }
+
+        console.log(`Starting to scrape ${jsonData.length} Pinterest URLs...`);
+
+        const allScrapedLinks = [];
+        for (const item of jsonData) {
+            const { link, title } = item;
+            if (link.includes('pinterest.com/pin')) {
+                console.log(`Scraping: ${link}`);
+                const scrapedLinks = await scrapeLinksFromUrl(link);
+                allScrapedLinks.push({ scraped_links: scrapedLinks });
+
+
+            } else {
+                console.log(`Skipping non-Pinterest URL: ${link}`);
+            }
+        }
+
+        const endTime = Date.now();
+        const executionTime = ((endTime - startTime) / 1000).toFixed(2);
+        console.log(allScrapedLinks);
+
+        res.json({ allScrapedLinks });
+    } catch (error) {
+        console.error('Error during processing:', error.message);
+        res.status(500).json({ error: 'Error during scraping.' });
+    }
 
 
 
