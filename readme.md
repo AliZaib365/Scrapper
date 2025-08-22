@@ -16,18 +16,26 @@ The first URL entered is considered the highest priority, with subsequent URLs a
 
 ## Project Structure
 ```
-Pinterest-Scraper/
-├── assets/
-│   ├── css/
-│   │   └── styles.css          # External CSS styles
-│   └── js/
-│       └── script.js           # External JavaScript functionality
-├── node_modules/               # Node.js dependencies (auto-generated)
-├── index.html                  # Main HTML file
-├── index.js                    # Express server implementation
-├── package.json                # Project dependencies and scripts
-├── package-lock.json           # Locked dependency versions
-└── .gitignore                  # Git ignore rules
+project/
+│── assets/
+│   └── wallpaper/
+│       ├── LiveWallpapers/
+│       └── StaticWallpapers/
+│
+│── routes/
+│   └── scrape.js
+│
+│── services/
+│   ├── scraper.js
+│   ├── downloader.js
+│   └── video.js
+│
+│── utils/
+│   └── fileUtils.js
+│
+│── index.js   <-- main entry (starts server)
+│── package.json
+
 ```
 
 ## Installation

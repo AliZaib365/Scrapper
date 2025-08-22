@@ -7,9 +7,25 @@
   <title>Pinterest Scrapper</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+
+  <link rel="icon" type="image/png" href="">
+
 </head>
 
 <body>
+
+
+  <!-- Loader overlay -->
+  <div id="loadingOverlay">
+    <div class="loader">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+
+  <!-- Toast message -->
+  <div id="statusMessage"></div>
   <!-- Decorative circles -->
   <div class="floating-circle circle-1"></div>
   <div class="floating-circle circle-2"></div>
@@ -53,7 +69,8 @@
     </div>
   </template>
 
-<script src="assets/js/script.js"></script>
+  <script src="assets/js/script.js"></script>
+
 </body>
 
 </html>
