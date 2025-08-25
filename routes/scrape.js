@@ -103,19 +103,39 @@ async function processUrls(urls, name, sessionId, startTime) {
             }
         }
 
+        // After scraping, compute total counts for videos and static images
+        let totalImages = 0;
+        let totalVideos = 0;
+        for (const item of allScrapedLinks) {
+            if (!item.scraped_links) continue;
+            const hdLink = item.scraped_links.find(l => l.type.includes('1080p'));
+            const coverLink = item.scraped_links.find(l => l.type.includes('Cover'));
+            if (coverLink) totalImages++;
+            if (hdLink) totalVideos++;
+        }
+        progress.totalImages = totalImages;
+        progress.totalVideos = totalVideos;
+        progress.videosMuted = progress.videosMuted || 0;
+        progress.muteProgress = progress.muteProgress || 0;
+
         if (progress.terminal) return;
         progress.status = 'Downloading files...';
         progress.activities.push({ type: 'info', message: 'Starting download process...' });
 
         // Calculate total expected files
         let totalExpectedFiles = 0;
+        let totalVideosToMute = 0;
         for (const item of allScrapedLinks) {
             if (!item.scraped_links) continue;
             const hdLink = item.scraped_links.find(l => l.type.includes('1080p'));
             const coverLink = item.scraped_links.find(l => l.type.includes('Cover'));
             if (hdLink) totalExpectedFiles++;
             if (coverLink) totalExpectedFiles++;
+            if (hdLink) totalVideosToMute++;
         }
+
+        // Track how many videos to mute for progress
+        progress.videosToMute = totalVideosToMute;
 
         // Download files with progress tracking
         await downloadWallpaper(allScrapedLinks, name, (downloadedFiles) => {
@@ -123,6 +143,11 @@ async function processUrls(urls, name, sessionId, startTime) {
             progress.filesDownloaded = downloadedFiles;
             progress.downloadProgress = totalExpectedFiles > 0 ? Math.round((downloadedFiles / totalExpectedFiles) * 100) : 0;
             progress.activities.push({ type: 'success', message: `Downloaded ${downloadedFiles} files` });
+        }, () => {
+            if (progress.terminal) return;
+            progress.videosMuted += 1;
+            progress.muteProgress = progress.videosToMute > 0 ? Math.round((progress.videosMuted / progress.videosToMute) * 100) : 0;
+            progress.activities.push({ type: 'success', message: `Muted ${progress.videosMuted}/${progress.videosToMute} videos` });
         });
 
         const executionTime = ((Date.now() - startTime) / 1000).toFixed(2);

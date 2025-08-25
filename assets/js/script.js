@@ -226,40 +226,58 @@
     function resetProgress() {
       document.getElementById('urlsProcessed').textContent = '0 / 0';
       document.getElementById('filesDownloaded').textContent = '0';
+      const videosMutedEl = document.getElementById('videosMuted');
+      if (videosMutedEl) videosMutedEl.textContent = '0';
+      const totalImagesEl = document.getElementById('totalImages');
+      const totalVideosEl = document.getElementById('totalVideos');
+      if (totalImagesEl) totalImagesEl.textContent = '0';
+      if (totalVideosEl) totalVideosEl.textContent = '0';
       document.getElementById('currentStatus').textContent = 'Processing...';
       document.getElementById('currentStatus').className = 'progress-status processing';
       document.getElementById('scrapingProgress').style.width = '0%';
       document.getElementById('scrapingText').textContent = '0%';
       document.getElementById('downloadProgress').style.width = '0%';
       document.getElementById('downloadText').textContent = '0%';
+      const muteProgress = document.getElementById('muteProgress');
+      const muteText = document.getElementById('muteText');
+      if (muteProgress) muteProgress.style.width = '0%';
+      if (muteText) muteText.textContent = '0%';
       document.getElementById('activityLog').innerHTML = '';
+      const muteGroup = document.getElementById('muteProgress')?.closest('.progress-group');
+      if (muteGroup) muteGroup.style.display = '';
     }
 
     function updateProgress(progress) {
-      // Update overview
       document.getElementById('urlsProcessed').textContent = `${progress.urlsProcessed} / ${progress.totalUrls}`;
       document.getElementById('filesDownloaded').textContent = progress.filesDownloaded;
+      const videosMutedEl = document.getElementById('videosMuted');
+      if (videosMutedEl) videosMutedEl.textContent = progress.videosMuted || 0;
+      const totalImagesEl = document.getElementById('totalImages');
+      const totalVideosEl = document.getElementById('totalVideos');
+      if (totalImagesEl) totalImagesEl.textContent = progress.totalImages || 0;
+      if (totalVideosEl) totalVideosEl.textContent = progress.totalVideos || 0;
       document.getElementById('currentStatus').textContent = progress.status;
-      
-      // Update progress bars
+
       document.getElementById('scrapingProgress').style.width = `${progress.scrapingProgress}%`;
       document.getElementById('scrapingText').textContent = `${progress.scrapingProgress}%`;
       document.getElementById('downloadProgress').style.width = `${progress.downloadProgress}%`;
       document.getElementById('downloadText').textContent = `${progress.downloadProgress}%`;
-      
-      // Update activity log
+      const muteProgress = document.getElementById('muteProgress');
+      const muteText = document.getElementById('muteText');
+      if (muteProgress) muteProgress.style.width = `${progress.muteProgress || 0}%`;
+      if (muteText) muteText.textContent = `${progress.muteProgress || 0}%`;
+      const muteGroup = document.getElementById('muteProgress')?.closest('.progress-group');
+      if (muteGroup) muteGroup.style.display = progress.totalVideos === 0 ? 'none' : '';
+
       const activityLog = document.getElementById('activityLog');
       if (progress.activities && progress.activities.length > 0) {
         const latestActivity = progress.activities[progress.activities.length - 1];
         const logEntry = document.createElement('div');
         logEntry.className = `log-entry ${latestActivity.type}`;
-        
-        // Add appropriate icon based on log type
         let iconClass = 'fas fa-info-circle';
         if (latestActivity.type === 'success') iconClass = 'fas fa-check-circle';
         if (latestActivity.type === 'error') iconClass = 'fas fa-exclamation-circle';
         if (latestActivity.type === 'warning') iconClass = 'fas fa-exclamation-triangle';
-        
         logEntry.innerHTML = `<i class="${iconClass}"></i> [${new Date().toLocaleTimeString()}] ${latestActivity.message}`;
         activityLog.appendChild(logEntry);
         activityLog.scrollTop = activityLog.scrollHeight;
