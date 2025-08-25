@@ -11,7 +11,7 @@ function requireAuth(req, res, next) {
 
 router.get('/login', (req, res) => {
   if (isAuthenticated(req)) return res.redirect('/');
-  res.sendFile(path.join(process.cwd(), 'login.html'));
+  res.sendFile(path.join(process.cwd(), 'auth/login.html'));
 });
 
 router.post('/login', (req, res) => {
