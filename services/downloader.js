@@ -36,6 +36,10 @@ async function downloadFile(url, outputPath) {
     });
 }
 
+function toWebPath(absPath) {
+    return ('/' + absPath.replace(process.cwd(), '').replace(/\\/g, '/')).replace(/^\/+/, '/');
+}
+
 async function downloadWallpaper(allScrapedLinks, title, progressCallback, onMuted) {
     let videoCount = 0;
     let imageCount = 0;
@@ -89,7 +93,7 @@ async function downloadWallpaper(allScrapedLinks, title, progressCallback, onMut
             }
 
             downloadedFiles++;
-            if (progressCallback) progressCallback(downloadedFiles);
+            if (progressCallback) progressCallback(downloadedFiles, { url: toWebPath(finalFile), kind: 'video', title: safeTitle });
         }
 
         if (coverLink && staticTargetDir) {
@@ -98,7 +102,7 @@ async function downloadWallpaper(allScrapedLinks, title, progressCallback, onMut
             await downloadFile(coverLink.downloadLink, path.join(staticTargetDir, fileName));
 
             downloadedFiles++;
-            if (progressCallback) progressCallback(downloadedFiles);
+            if (progressCallback) progressCallback(downloadedFiles, { url: toWebPath(path.join(staticTargetDir, fileName)), kind: 'image', title: safeTitle });
         }
     }
 }

@@ -185,6 +185,7 @@
           consecutiveErrors = 0;
           const progress = await response.json();
           updateProgress(progress);
+          renderCurrentSession(progress.currentFiles);
           
           // Check if completed or error
           if (progress.status === 'Completed' || progress.status === 'Error') {
@@ -243,6 +244,7 @@
       if (muteProgress) muteProgress.style.width = '0%';
       if (muteText) muteText.textContent = '0%';
       document.getElementById('activityLog').innerHTML = '';
+      if (currentSessionGrid) currentSessionGrid.innerHTML = '';
       const muteGroup = document.getElementById('muteProgress')?.closest('.progress-group');
       if (muteGroup) muteGroup.style.display = '';
     }
@@ -282,4 +284,100 @@
         activityLog.appendChild(logEntry);
         activityLog.scrollTop = activityLog.scrollHeight;
       }
+      renderCurrentSession(progress.currentFiles);
+    }
+
+    // Gallery
+    const gallerySection = document.getElementById('gallerySection');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const refreshGalleryBtn = document.getElementById('refreshGalleryBtn');
+
+    async function loadGallery() {
+      try {
+        const res = await fetch('/scrape/wallpapers');
+        if (!res.ok) return;
+        const data = await res.json();
+        renderGallery(data);
+      } catch (_) {}
+    }
+
+    function cardHtml(url, title, isVideo) {
+      const badge = isVideo ? '<span class="badge video">Video</span>' : '<span class="badge image">Image</span>';
+      const media = isVideo
+        ? `<div class="media-wrap"><video class="gallery-media" src="${url}" muted autoplay loop playsinline></video><div class="play-overlay"><i class=\"fas fa-play\"></i> Playing</div></div>`
+        : `<div class="media-wrap"><img class="gallery-media" src="${url}" alt="${title}"></div>`;
+      return `<div class="gallery-card" data-url="${url}" data-type="${isVideo ? 'video' : 'image'}" data-title="${title}">${media}<div class="gallery-meta"><span class="gallery-title" title="${title}">${title}</span>${badge}</div></div>`;
+    }
+
+    function renderGallery(data) {
+      if (!data) return;
+      const cards = [];
+      function pushGroup(group) {
+        for (const dir of group) {
+          for (const f of dir.files) {
+            const isVideo = f.ext === '.mp4' || f.ext === '.webm' || f.ext === '.mov';
+            cards.push(cardHtml(f.url, dir.titleDir, isVideo));
+          }
+        }
+      }
+      pushGroup(data.live || []);
+      pushGroup(data.statics || []);
+      galleryGrid.innerHTML = cards.join('');
+      gallerySection.style.display = cards.length ? 'block' : 'none';
+      bindCardClicks(galleryGrid);
+    }
+
+    if (refreshGalleryBtn) {
+      refreshGalleryBtn.onclick = () => loadGallery();
+    }
+
+    const currentSessionGrid = document.getElementById('currentSessionGrid');
+
+    function renderCurrentSession(files) {
+      if (!currentSessionGrid) return;
+      if (!files || !files.length) {
+        currentSessionGrid.innerHTML = '';
+        return;
+      }
+      try { console.log('Current session files:', files.length, files[0]?.url); } catch (_) {}
+      const cards = files.map(f => cardHtml(f.url, (f.title || '').toString(), (f.kind === 'video' || (f.url && f.url.endsWith('.mp4')))));
+      currentSessionGrid.innerHTML = cards.join('');
+      const currentSessionWrap = document.getElementById('currentSession');
+      if (currentSessionWrap) currentSessionWrap.style.display = 'block';
+      bindCardClicks(currentSessionGrid);
+    }
+
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lightboxInner = document.getElementById('lightboxInner');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    function openLightbox(url, type, title) {
+      if (!lightbox || !lightboxInner) return;
+      const content = type === 'video'
+        ? `<video src="${url}" controls autoplay style="max-width:90vw;max-height:90vh;border-radius:12px;"></video>`
+        : `<img src="${url}" alt="${title}" style="max-width:90vw;max-height:90vh;border-radius:12px;"/>`;
+      lightboxInner.innerHTML = content;
+      lightbox.style.display = 'flex';
+    }
+
+    function closeLightbox() {
+      if (!lightbox || !lightboxInner) return;
+      lightbox.style.display = 'none';
+      lightboxInner.innerHTML = '';
+    }
+
+    if (lightboxClose) lightboxClose.onclick = closeLightbox;
+    if (lightbox) lightbox.onclick = (e) => { if (e.target === lightbox) closeLightbox(); };
+
+    function bindCardClicks(container) {
+      if (!container) return;
+      Array.from(container.querySelectorAll('.gallery-card')).forEach(card => {
+        card.onclick = () => {
+          const url = card.getAttribute('data-url');
+          const type = card.getAttribute('data-type');
+          const title = card.getAttribute('data-title');
+          openLightbox(url, type, title);
+        };
+      });
     }

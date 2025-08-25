@@ -8,6 +8,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/styles.css">
 
+  <link rel="icon" type="image/png" href="assets/favicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
+  <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="assets/favicon/site.webmanifest" />
+
   <link rel="icon" type="image/png" href="">
 
 </head>
@@ -34,7 +40,7 @@
   <div class="full-screen-container">
     <div class="form-header">
       <h1><i class="fas fa-link"></i> Pinterest Scrapper</h1>
-      <p>Add your streaming URLs in priority order. Your first URL will be considered the highest priority.</p>
+      <p>Paste your Pinterest pin or board links below we’ll fetch crisp images and videos, organize them into tidy folders, and show elegant, real‑time progress as everything downloads.</p>
     </div>
 
     <div class="form-content">
@@ -67,7 +73,7 @@
           <i class="fas fa-times"></i>
         </button>
       </div>
-      
+
       <div class="progress-overview">
         <div class="progress-item">
           <span class="progress-label">URLs Processed:</span>
@@ -103,7 +109,7 @@
           </div>
           <span class="progress-text" id="scrapingText">0%</span>
         </div>
-        
+
         <div class="progress-group">
           <label>Download Progress</label>
           <div class="progress-bar">
@@ -124,6 +130,20 @@
         <h4>Current Activity:</h4>
         <div class="activity-log" id="activityLog"></div>
       </div>
+
+      <div class="current-session" id="currentSession" style="margin-top: 16px;">
+        <h4><i class="fas fa-bolt"></i> Current Session Items</h4>
+        <div class="gallery-grid" id="currentSessionGrid"></div>
+      </div>
+    </div>
+
+    <!-- Gallery Section -->
+    <div class="gallery-section" id="gallerySection" style="display: none;">
+      <div class="gallery-header">
+        <h3><i class="fas fa-images"></i> Downloaded Wallpapers</h3>
+        <button type="button" class="btn-secondary" id="refreshGalleryBtn"><i class="fas fa-rotate"></i> Refresh</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
     </div>
   </div>
 
@@ -135,6 +155,13 @@
       <button type="button" class="remove-btn">Remove</button>
     </div>
   </template>
+
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-content">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close"><i class="fas fa-times"></i></button>
+      <div id="lightboxInner"></div>
+    </div>
+  </div>
 
   <script src="assets/js/script.js"></script>
 

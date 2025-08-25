@@ -1,6 +1,8 @@
 const express = require('express');
 const { scrapeLinksFromUrl } = require('../services/scraper');
 const { downloadWallpaper } = require('../services/downloader');
+const fs = require('fs');
+const path = require('path');
 
 const router = express.Router();
 
@@ -50,7 +52,8 @@ router.post('/', async (req, res) => {
             downloadProgress: 0,
             status: 'Starting...',
             activities: [],
-            terminal: false
+            terminal: false,
+            currentFiles: []
         };
         
         progressSessions.set(sessionId, progress);
@@ -138,11 +141,15 @@ async function processUrls(urls, name, sessionId, startTime) {
         progress.videosToMute = totalVideosToMute;
 
         // Download files with progress tracking
-        await downloadWallpaper(allScrapedLinks, name, (downloadedFiles) => {
+        await downloadWallpaper(allScrapedLinks, name, (downloadedFiles, fileInfo) => {
             if (progress.terminal) return;
             progress.filesDownloaded = downloadedFiles;
             progress.downloadProgress = totalExpectedFiles > 0 ? Math.round((downloadedFiles / totalExpectedFiles) * 100) : 0;
             progress.activities.push({ type: 'success', message: `Downloaded ${downloadedFiles} files` });
+            if (fileInfo && fileInfo.url) {
+                progress.currentFiles.push(fileInfo);
+                if (progress.currentFiles.length > 50) progress.currentFiles.shift();
+            }
         }, () => {
             if (progress.terminal) return;
             progress.videosMuted += 1;
@@ -166,3 +173,52 @@ async function processUrls(urls, name, sessionId, startTime) {
 }
 
 module.exports = { router, progressSessions };
+
+// Helper to build wallpaper listing
+function listWallpapers() {
+    const liveBase = path.join(process.cwd(), 'assets', 'wallpaper', 'LiveWallpapers');
+    const staticBase = path.join(process.cwd(), 'assets', 'wallpaper', 'StaticWallpapers');
+
+    const toWebPath = (absPath) => absPath
+        .replace(process.cwd(), '')
+        .replace(/\\/g, '/')
+        .replace(/^\//, '');
+
+    function scan(baseDir) {
+        const items = [];
+        if (!fs.existsSync(baseDir)) return items;
+        const entries = fs.readdirSync(baseDir, { withFileTypes: true });
+        for (const entry of entries) {
+            if (entry.isDirectory()) {
+                const titleDir = entry.name;
+                const dirPath = path.join(baseDir, titleDir);
+                const files = fs.readdirSync(dirPath, { withFileTypes: true })
+                    .filter(f => f.isFile())
+                    .map(f => ({
+                        file: f.name,
+                        url: '/' + toWebPath(path.join(dirPath, f.name)),
+                        ext: path.extname(f.name).toLowerCase()
+                    }));
+                if (files.length > 0) {
+                    items.push({ titleDir, files });
+                }
+            }
+        }
+        return items;
+    }
+
+    const live = scan(liveBase);
+    const statics = scan(staticBase);
+    return { live, statics };
+}
+
+// List wallpapers for gallery
+router.get('/wallpapers', (req, res) => {
+    try {
+        const data = listWallpapers();
+        res.json(data);
+    } catch (e) {
+        console.error('Failed to list wallpapers', e);
+        res.status(500).json({ error: 'Failed to list wallpapers' });
+    }
+});
