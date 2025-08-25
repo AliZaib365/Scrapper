@@ -3,6 +3,19 @@
     const addUrlBtn = document.getElementById('addUrlBtn');
     const loadingOverlay = document.getElementById('loadingOverlay');
     const statusMessage = document.getElementById('statusMessage');
+    const submitBtn = document.getElementById('createBtn');
+
+    function setSubmitting(isSubmitting) {
+      submitBtn.disabled = isSubmitting;
+      if (isSubmitting) {
+        submitBtn.dataset.originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+      } else {
+        submitBtn.innerHTML = submitBtn.dataset.originalText || '<i class="fas fa-paper-plane"></i> Submit Links';
+      }
+    }
+
+    let currentProgressInterval = null;
 
     function addUrlRow(isInitial = false) {
       const row = urlRowTemplate.content.cloneNode(true);
@@ -77,6 +90,11 @@
     addUrlBtn.onclick = () => addUrlRow();
     addUrlRow(true);
 
+    // Add close button functionality
+    document.getElementById('closeProgressBtn').onclick = function() {
+      document.getElementById('progressSection').style.display = 'none';
+    };
+
     document.getElementById('streamForm').onsubmit = function (e) {
       e.preventDefault();
 
@@ -93,27 +111,155 @@
       const urls = urlInputs.map(input => input.value);
       const data = JSON.stringify({ name, urls }, null, 2);
 
-      showLoading();
+      // Remove loading overlay calls - show progress section instead
       statusMessage.style.display = "none"; // clear old message
+      
+      // Show progress section
+      document.getElementById('progressSection').style.display = 'block';
+      
+      // Reset progress
+      resetProgress();
 
+      // If a previous tracker is running, stop it
+      if (currentProgressInterval) {
+        clearInterval(currentProgressInterval);
+        currentProgressInterval = null;
+      }
+
+      // Submit the form and start progress tracking
+      setSubmitting(true);
       fetch('/scrape', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: data
       })
-        .then(response => response.json())
-        .then(data => {
-          hideLoading();
-          if (data.error) {
-            showMessage("error", "❌ " + data.error);
-          } else {
-            showMessage("success", "✅ Scraping & download completed in " + data.executionTime);
-            resetForm();
-          }
-        })
-        .catch((error) => {
-          hideLoading();
-          console.error('Error:', error);
-          showMessage("error", "⚠️ An error occurred while sending the scraping request.");
-        });
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          showMessage("error", "❌ " + data.error);
+          setSubmitting(false);
+          return;
+        }
+        
+        // Start progress tracking
+        if (data.sessionId) {
+          trackProgress(data.sessionId);
+        } else {
+          setSubmitting(false);
+        }
+      })
+      .catch((error) => {
+        console.error('Error:', error);
+        showMessage("error", "⚠️ An error occurred while sending the scraping request.");
+        setSubmitting(false);
+      });
     };
+
+    function trackProgress(sessionId) {
+      let consecutiveErrors = 0;
+      let hasShownErrorToast = false;
+      // Clear any previous interval
+      if (currentProgressInterval) {
+        clearInterval(currentProgressInterval);
+      }
+      currentProgressInterval = setInterval(async () => {
+        try {
+          const response = await fetch(`/scrape/progress/${sessionId}`);
+          if (!response.ok) {
+            // Stop polling on 404 (session gone) without spamming errors
+            if (response.status === 404) {
+              clearInterval(currentProgressInterval);
+              currentProgressInterval = null;
+              setSubmitting(false);
+              return;
+            }
+            consecutiveErrors++;
+            if (consecutiveErrors >= 3) {
+              clearInterval(currentProgressInterval);
+              currentProgressInterval = null;
+              if (!hasShownErrorToast) {
+                showMessage("error", "❌ Lost connection while getting progress.");
+                hasShownErrorToast = true;
+              }
+              setSubmitting(false);
+            }
+            return;
+          }
+          
+          // Successful response resets error counter
+          consecutiveErrors = 0;
+          const progress = await response.json();
+          updateProgress(progress);
+          
+          // Check if completed or error
+          if (progress.status === 'Completed' || progress.status === 'Error') {
+            clearInterval(currentProgressInterval);
+            currentProgressInterval = null;
+            
+            if (progress.status === 'Completed') {
+              showMessage("success", "✅ Scraping & download completed!");
+              resetForm();
+              document.getElementById('currentStatus').textContent = 'Completed';
+              document.getElementById('currentStatus').className = 'progress-status completed';
+              setSubmitting(false);
+            } else {
+              if (!hasShownErrorToast) {
+                showMessage("error", "❌ Processing failed");
+                hasShownErrorToast = true;
+              }
+              document.getElementById('currentStatus').textContent = 'Error';
+              document.getElementById('currentStatus').className = 'progress-status error';
+              setSubmitting(false);
+            }
+          }
+        } catch (error) {
+          // Network/parse error: backoff and eventually stop
+          consecutiveErrors++;
+          if (consecutiveErrors >= 3) {
+            clearInterval(currentProgressInterval);
+            currentProgressInterval = null;
+            if (!hasShownErrorToast) {
+              showMessage("error", "⚠️ Connection error while tracking progress.");
+              hasShownErrorToast = true;
+            }
+            setSubmitting(false);
+          }
+        }
+      }, 1000); // Poll every second
+    }
+
+    function resetProgress() {
+      document.getElementById('urlsProcessed').textContent = '0 / 0';
+      document.getElementById('filesDownloaded').textContent = '0';
+      document.getElementById('currentStatus').textContent = 'Processing...';
+      document.getElementById('currentStatus').className = 'progress-status processing';
+      document.getElementById('scrapingProgress').style.width = '0%';
+      document.getElementById('scrapingText').textContent = '0%';
+      document.getElementById('downloadProgress').style.width = '0%';
+      document.getElementById('downloadText').textContent = '0%';
+      document.getElementById('activityLog').innerHTML = '';
+    }
+
+    function updateProgress(progress) {
+      // Update overview
+      document.getElementById('urlsProcessed').textContent = `${progress.urlsProcessed} / ${progress.totalUrls}`;
+      document.getElementById('filesDownloaded').textContent = progress.filesDownloaded;
+      document.getElementById('currentStatus').textContent = progress.status;
+      
+      // Update progress bars
+      document.getElementById('scrapingProgress').style.width = `${progress.scrapingProgress}%`;
+      document.getElementById('scrapingText').textContent = `${progress.scrapingProgress}%`;
+      document.getElementById('downloadProgress').style.width = `${progress.downloadProgress}%`;
+      document.getElementById('downloadText').textContent = `${progress.downloadProgress}%`;
+      
+      // Update activity log
+      const activityLog = document.getElementById('activityLog');
+      if (progress.activities && progress.activities.length > 0) {
+        const latestActivity = progress.activities[progress.activities.length - 1];
+        const logEntry = document.createElement('div');
+        logEntry.className = `log-entry ${latestActivity.type}`;
+        logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${latestActivity.message}`;
+        activityLog.appendChild(logEntry);
+        activityLog.scrollTop = activityLog.scrollHeight;
+      }
+    }

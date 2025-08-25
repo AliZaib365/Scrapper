@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 
-const scrapeRouter = require('./routes/scrape');
+const { router: scrapeRouter } = require('./routes/scrape');
 
 const app = express();
 const PORT = 3000;

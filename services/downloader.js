@@ -16,9 +16,20 @@ async function downloadFile(url, outputPath) {
     });
 }
 
-async function downloadWallpaper(allScrapedLinks, title) {
+async function downloadWallpaper(allScrapedLinks, title, progressCallback) {
     let count = 0;
     const safeTitle = title.replace(/\s+/g, '_');
+    let totalFiles = 0;
+    let downloadedFiles = 0;
+
+    // Calculate total files to download
+    for (const item of allScrapedLinks) {
+        if (!item.scraped_links) continue;
+        const hdLink = item.scraped_links.find(l => l.type.includes('1080p'));
+        const coverLink = item.scraped_links.find(l => l.type.includes('Cover'));
+        if (hdLink) totalFiles++;
+        if (coverLink) totalFiles++;
+    }
 
     for (const item of allScrapedLinks) {
         if (!item.scraped_links) continue;
@@ -37,12 +48,18 @@ async function downloadWallpaper(allScrapedLinks, title) {
             await muteMp4(tempFile, finalFile);
 
             if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+            
+            downloadedFiles++;
+            if (progressCallback) progressCallback(downloadedFiles);
         }
 
         if (coverLink) {
             const fileName = `${++count}_${safeTitle}_${Date.now()}.jpg`;
             console.log(`Downloading Cover image: ${coverLink.downloadLink}`);
             await downloadFile(coverLink.downloadLink, path.join(outputDirStatic, fileName));
+            
+            downloadedFiles++;
+            if (progressCallback) progressCallback(downloadedFiles);
         }
     }
 }
