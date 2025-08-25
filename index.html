@@ -20,27 +20,26 @@
 
 <body>
 
-
-  <!-- Loader overlay -->
-  <div id="loadingOverlay">
-    <div class="loader">
-      <div></div>
-      <div></div>
-      <div></div>
-    </div>
-  </div>
-
-  <!-- Toast message -->
-  <div id="statusMessage"></div>
+  <div class="pinterest-grid"></div>
+  
   <!-- Decorative circles -->
   <div class="floating-circle circle-1"></div>
   <div class="floating-circle circle-2"></div>
   <div class="floating-circle circle-3"></div>
 
+  <!-- Loader overlay -->
+  <div id="loadingOverlay">
+    <div class="pinterest-loader"></div>
+    <p style="margin-top: 20px; font-weight: 600; color: #4a5568;">Processing your request...</p>
+  </div>
+
+  <!-- Toast message -->
+  <div id="statusMessage"></div>
+
   <div class="full-screen-container">
     <div class="form-header">
-      <h1><i class="fas fa-link"></i> Pinterest Scrapper</h1>
-      <p>Paste your Pinterest pin or board links below we’ll fetch crisp images and videos, organize them into tidy folders, and show elegant, real‑time progress as everything downloads.</p>
+      <h1><i class="fab fa-pinterest"></i> Pinterest Scraper</h1>
+      <p>Paste your Pinterest pin or board links below. We'll fetch crisp images and videos, organize them into tidy folders, and show elegant, real‑time progress as everything downloads.</p>
     </div>
 
     <div class="form-content">
@@ -53,12 +52,12 @@
         <div class="urls-container" id="urlsContainer"></div>
 
         <button type="button" class="btn btn-secondary" id="addUrlBtn">
-          <i class="fas fa-plus"></i> Add Another URL
+          <i class="fas fa-plus-circle"></i> Add Another URL
         </button>
 
         <div class="form-footer">
           <button type="submit" class="btn btn-primary" id="createBtn">
-            <i class="fas fa-paper-plane"></i> Submit Links
+            <i class="fas fa-cloud-download-alt"></i> Start Scraping
           </button>
           <p>Your links will be processed according to their priority order</p>
         </div>
@@ -103,22 +102,22 @@
 
       <div class="progress-bars">
         <div class="progress-group">
-          <label>Scraping Progress</label>
+          <label><i class="fas fa-search"></i> Scraping Progress</label>
           <div class="progress-bar">
             <div class="progress-fill" id="scrapingProgress"></div>
           </div>
           <span class="progress-text" id="scrapingText">0%</span>
         </div>
 
-        <div class="progress-group">
-          <label>Download Progress</label>
+        <div class="progress-group download-progress">
+          <label><i class="fas fa-download"></i> Download Progress</label>
           <div class="progress-bar">
             <div class="progress-fill" id="downloadProgress"></div>
           </div>
           <span class="progress-text" id="downloadText">0%</span>
         </div>
-        <div class="progress-group">
-          <label>Mute Progress</label>
+        <div class="progress-group mute-progress">
+          <label><i class="fas fa-volume-mute"></i> Mute Progress</label>
           <div class="progress-bar">
             <div class="progress-fill" id="muteProgress"></div>
           </div>
@@ -127,7 +126,7 @@
       </div>
 
       <div class="progress-details" id="progressDetails">
-        <h4>Current Activity:</h4>
+        <h4><i class="fas fa-tasks"></i> Current Activity:</h4>
         <div class="activity-log" id="activityLog"></div>
       </div>
 
@@ -141,7 +140,7 @@
     <div class="gallery-section" id="gallerySection" style="display: none;">
       <div class="gallery-header">
         <h3><i class="fas fa-images"></i> Downloaded Wallpapers</h3>
-        <button type="button" class="btn-secondary" id="refreshGalleryBtn"><i class="fas fa-rotate"></i> Refresh</button>
+        <button type="button" class="btn-secondary" id="refreshGalleryBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
     </div>
@@ -151,7 +150,7 @@
     <div class="url-row">
       <span class="url-label"></span>
       <!-- Set type to url, add pattern for validation -->
-      <input type="url" class="url-input" placeholder="Enter streaming URL" required pattern="https?://.+">
+      <input type="url" class="url-input" placeholder="Enter Pinterest URL" required pattern="https?://.+">
       <button type="button" class="remove-btn">Remove</button>
     </div>
   </template>

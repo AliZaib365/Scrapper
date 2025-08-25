@@ -1,4 +1,5 @@
-  const urlsContainer = document.getElementById('urlsContainer');
+ // JavaScript remains the same as in the original code
+    const urlsContainer = document.getElementById('urlsContainer');
     const urlRowTemplate = document.getElementById('urlRowTemplate');
     const addUrlBtn = document.getElementById('addUrlBtn');
     const loadingOverlay = document.getElementById('loadingOverlay');
