@@ -1,4 +1,4 @@
-    const urlsContainer = document.getElementById('urlsContainer');
+  const urlsContainer = document.getElementById('urlsContainer');
     const urlRowTemplate = document.getElementById('urlRowTemplate');
     const addUrlBtn = document.getElementById('addUrlBtn');
     const loadingOverlay = document.getElementById('loadingOverlay');
@@ -11,7 +11,7 @@
         submitBtn.dataset.originalText = submitBtn.innerHTML;
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
       } else {
-        submitBtn.innerHTML = submitBtn.dataset.originalText || '<i class="fas fa-paper-plane"></i> Submit Links';
+        submitBtn.innerHTML = submitBtn.dataset.originalText || '<i class="fas fa-download"></i> Start Scraping';
       }
     }
 
@@ -64,21 +64,17 @@
       loadingOverlay.style.display = "none";
     }
 
-
-
     function showMessage(type, text) {
-      statusMessage.className = "show " + type; // keep base + type
+      statusMessage.className = "show " + type;
       statusMessage.textContent = text;
-
-      // ensure display and transition work
       statusMessage.style.display = "block";
 
       setTimeout(() => {
         statusMessage.classList.remove("show");
         setTimeout(() => {
-          statusMessage.style.display = "none"; // hide after fade
+          statusMessage.style.display = "none";
         }, 400);
-      }, 4000); // hide after 4s
+      }, 4000);
     }
 
     function resetForm() {
@@ -111,8 +107,7 @@
       const urls = urlInputs.map(input => input.value);
       const data = JSON.stringify({ name, urls }, null, 2);
 
-      // Remove loading overlay calls - show progress section instead
-      statusMessage.style.display = "none"; // clear old message
+      statusMessage.style.display = "none";
       
       // Show progress section
       document.getElementById('progressSection').style.display = 'block';
@@ -258,7 +253,14 @@
         const latestActivity = progress.activities[progress.activities.length - 1];
         const logEntry = document.createElement('div');
         logEntry.className = `log-entry ${latestActivity.type}`;
-        logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${latestActivity.message}`;
+        
+        // Add appropriate icon based on log type
+        let iconClass = 'fas fa-info-circle';
+        if (latestActivity.type === 'success') iconClass = 'fas fa-check-circle';
+        if (latestActivity.type === 'error') iconClass = 'fas fa-exclamation-circle';
+        if (latestActivity.type === 'warning') iconClass = 'fas fa-exclamation-triangle';
+        
+        logEntry.innerHTML = `<i class="${iconClass}"></i> [${new Date().toLocaleTimeString()}] ${latestActivity.message}`;
         activityLog.appendChild(logEntry);
         activityLog.scrollTop = activityLog.scrollHeight;
       }
