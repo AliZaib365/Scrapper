@@ -16,6 +16,7 @@
     }
 
     let currentProgressInterval = null;
+    let lastActivityCount = 0;
 
     function addUrlRow(isInitial = false) {
       const row = urlRowTemplate.content.cloneNode(true);
@@ -244,6 +245,7 @@
       if (muteProgress) muteProgress.style.width = '0%';
       if (muteText) muteText.textContent = '0%';
       document.getElementById('activityLog').innerHTML = '';
+      lastActivityCount = 0;
       if (currentSessionGrid) currentSessionGrid.innerHTML = '';
       const muteGroup = document.getElementById('muteProgress')?.closest('.progress-group');
       if (muteGroup) muteGroup.style.display = '';
@@ -271,17 +273,21 @@
       const muteGroup = document.getElementById('muteProgress')?.closest('.progress-group');
       if (muteGroup) muteGroup.style.display = progress.totalVideos === 0 ? 'none' : '';
 
+      // Update activity log (append all new entries)
       const activityLog = document.getElementById('activityLog');
       if (progress.activities && progress.activities.length > 0) {
-        const latestActivity = progress.activities[progress.activities.length - 1];
-        const logEntry = document.createElement('div');
-        logEntry.className = `log-entry ${latestActivity.type}`;
-        let iconClass = 'fas fa-info-circle';
-        if (latestActivity.type === 'success') iconClass = 'fas fa-check-circle';
-        if (latestActivity.type === 'error') iconClass = 'fas fa-exclamation-circle';
-        if (latestActivity.type === 'warning') iconClass = 'fas fa-exclamation-triangle';
-        logEntry.innerHTML = `<i class="${iconClass}"></i> [${new Date().toLocaleTimeString()}] ${latestActivity.message}`;
-        activityLog.appendChild(logEntry);
+        for (let i = lastActivityCount; i < progress.activities.length; i++) {
+          const act = progress.activities[i];
+          const logEntry = document.createElement('div');
+          logEntry.className = `log-entry ${act.type}`;
+          let iconClass = 'fas fa-info-circle';
+          if (act.type === 'success') iconClass = 'fas fa-check-circle';
+          if (act.type === 'error') iconClass = 'fas fa-exclamation-circle';
+          if (act.type === 'warning') iconClass = 'fas fa-exclamation-triangle';
+          logEntry.innerHTML = `<i class="${iconClass}"></i> [${new Date().toLocaleTimeString()}] ${act.message}`;
+          activityLog.appendChild(logEntry);
+        }
+        lastActivityCount = progress.activities.length;
         activityLog.scrollTop = activityLog.scrollHeight;
       }
       renderCurrentSession(progress.currentFiles);

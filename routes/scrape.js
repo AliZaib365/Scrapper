@@ -43,9 +43,12 @@ router.post('/', async (req, res) => {
         const sessionId = Date.now().toString();
         const allScrapedLinks = [];
         
+        // Count only valid Pinterest URLs for progress denominator
+        const validUrlsCount = urls.filter(u => typeof u === 'string' && u.includes('pinterest.com')).length;
+        
         // Initialize progress tracking
         const progress = {
-            totalUrls: urls.length,
+            totalUrls: validUrlsCount,
             urlsProcessed: 0,
             filesDownloaded: 0,
             scrapingProgress: 0,
@@ -81,45 +84,42 @@ async function processUrls(urls, name, sessionId, startTime) {
     const allScrapedLinks = [];
 
     try {
-        for (let i = 0; i < urls.length; i++) {
-            const url = urls[i];
+        // Skip invalid URLs, log them, and proceed with valid ones
+        const validUrls = urls.filter(u => typeof u === 'string' && u.includes('pinterest.com'));
+        const invalidUrls = urls.filter(u => typeof u === 'string' && !u.includes('pinterest.com'));
+
+        // Log invalid ones
+        for (const bad of invalidUrls) {
+            progress.activities.push({ type: 'error', message: `Skipped invalid URL (not Pinterest): ${bad}` });
+        }
+
+        // If no valid URLs at all, end with error
+        if (validUrls.length === 0) {
+            progress.status = 'Error';
+            progress.activities.push({ type: 'error', message: 'No valid Pinterest URLs to process.' });
+            progress.terminal = true;
+            setTimeout(() => progressSessions.delete(sessionId), 30000);
+            return;
+        }
+
+        // Ensure totalUrls reflects current valid count
+        progress.totalUrls = validUrls.length;
+
+        for (let i = 0; i < validUrls.length; i++) {
+            const url = validUrls[i];
             if (progress.terminal) return; // stop if already terminal
 
-            if (url.includes('pinterest.com')) {
-                progress.status = `Scraping URL ${i + 1} of ${urls.length}`;
-                progress.activities.push({ type: 'info', message: `Starting to scrape: ${url}` });
+            progress.status = `Scraping URL ${i + 1} of ${validUrls.length}`;
+            progress.activities.push({ type: 'info', message: `Starting to scrape: ${url}` });
 
-                console.log(`Scraping: ${url}`);
-                const scrapedLinks = await scrapeLinksFromUrl(url);
-                allScrapedLinks.push({ scraped_links: scrapedLinks });
-                
-                progress.urlsProcessed++;
-                progress.scrapingProgress = Math.round((progress.urlsProcessed / progress.totalUrls) * 100);
-                progress.activities.push({ type: 'success', message: `Successfully scraped: ${url} (${scrapedLinks.length} links found)` });
-            } else {
-                progress.status = 'Error';
-                progress.activities.push({ type: 'error', message: `URL is not a Pinterest link: ${url}` });
-                progress.terminal = true;
-                // cleanup session after short delay so client can fetch final state
-                setTimeout(() => progressSessions.delete(sessionId), 30000);
-                return;
-            }
+            console.log(`Scraping: ${url}`);
+            const scrapedLinks = await scrapeLinksFromUrl(url);
+            allScrapedLinks.push({ scraped_links: scrapedLinks });
+            
+            progress.urlsProcessed++;
+            progress.scrapingProgress = Math.round((progress.urlsProcessed / progress.totalUrls) * 100);
+            progress.activities.push({ type: 'success', message: `Successfully scraped: ${url} (${scrapedLinks.length} links found)` });
         }
-
-        // After scraping, compute total counts for videos and static images
-        let totalImages = 0;
-        let totalVideos = 0;
-        for (const item of allScrapedLinks) {
-            if (!item.scraped_links) continue;
-            const hdLink = item.scraped_links.find(l => l.type.includes('1080p'));
-            const coverLink = item.scraped_links.find(l => l.type.includes('Cover'));
-            if (coverLink) totalImages++;
-            if (hdLink) totalVideos++;
-        }
-        progress.totalImages = totalImages;
-        progress.totalVideos = totalVideos;
-        progress.videosMuted = progress.videosMuted || 0;
-        progress.muteProgress = progress.muteProgress || 0;
 
         if (progress.terminal) return;
         progress.status = 'Downloading files...';
