@@ -4,7 +4,8 @@
   "description": "This is a Pinterest scraper with a backend built in Node.js and a frontend built in EJS",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "dev": "nodemon index.js"
   },
   "repository": {
     "type": "git",
