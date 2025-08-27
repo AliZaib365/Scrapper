@@ -40,7 +40,8 @@
     <div class="form-header">
       <h1><i class="fas fa-link"></i> Pinterest Scrapper</h1>
       <p>Paste your Pinterest pin or board links below we’ll fetch crisp images and videos, organize them into tidy folders, and show elegant, real‑time progress as everything downloads.</p>
-      <div style="margin-top:10px;">
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button type="button" class="btn btn-secondary" id="profileBtn"><i class="fas fa-user-cog"></i> Profile</button>
         <button type="button" class="btn btn-secondary" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
       </div>
     </div>
@@ -165,6 +166,56 @@
     </div>
   </div>
 
+  <!-- Profile Modal -->
+  <div class="lightbox-overlay" id="profileModal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="lightbox-content profile-modal" style="max-width:480px; width:100%;">
+      <button type="button" class="lightbox-close" id="profileClose" aria-label="Close"><i class="fas fa-times"></i></button>
+      <div style="background:#fff; padding:22px; border-radius:16px;">
+        <div class="modal-header">
+          <h3 style="margin:0; display:flex; align-items:center; gap:10px; color:#2d3748;"><i class="fas fa-user-cog" style="color:#e60023;"></i> Update Profile</h3>
+        </div>
+        <div class="stepper">
+          <span class="step step-1 active"><i class="fas fa-shield-alt"></i> Verify</span>
+          <span class="step step-2"><i class="fas fa-edit"></i> Update</span>
+        </div>
+        <form id="profileForm">
+          <!-- Step 1: verify current password -->
+          <div id="verifyStep">
+            <div class="input-group">
+              <label for="currentPassword"><i class="fas fa-lock"></i> Current Password</label>
+              <input type="password" id="currentPassword" placeholder="Enter current password" required>
+              <div class="field-error" id="currentPasswordError">Current password is incorrect.</div>
+              <div class="hint">Enter your current password to continue.</div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" id="profileCancel">Cancel</button>
+              <button type="button" class="btn btn-primary" id="verifyBtn">Verify</button>
+            </div>
+          </div>
+
+          <!-- Step 2: update email/password -->
+          <div id="updateStep" style="display:none;">
+            <div class="input-group">
+              <label for="profileEmail"><i class="fas fa-envelope"></i> Email</label>
+              <input type="email" id="profileEmail" placeholder="Enter email" required>
+              <div class="field-error" id="emailError">Enter a valid email like name@example.com.</div>
+            </div>
+            <div class="input-group">
+              <label for="profilePassword"><i class="fas fa-lock"></i> New Password</label>
+              <input type="password" id="profilePassword" placeholder="Enter new password" required>
+              <div class="field-error" id="passwordError">Password must be at least 8 characters.</div>
+              <div class="hint">Use at least 8 characters. Avoid common words.</div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" id="backToVerify">Back</button>
+              <button type="submit" class="btn btn-primary" id="profileSave">Save</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="assets/js/script.js"></script>
   <script>
     (function(){
@@ -175,6 +226,128 @@
           await fetch('/logout', { method: 'POST' });
         } catch (_) {}
         window.location.href = '/login';
+      };
+    })();
+  </script>
+  <script>
+    (function(){
+      const profileBtn = document.getElementById('profileBtn');
+      const modal = document.getElementById('profileModal');
+      const closeBtn = document.getElementById('profileClose');
+      const cancelBtn = document.getElementById('profileCancel');
+      const form = document.getElementById('profileForm');
+      const emailInput = document.getElementById('profileEmail');
+      const passInput = document.getElementById('profilePassword');
+      const verifyStep = document.getElementById('verifyStep');
+      const updateStep = document.getElementById('updateStep');
+      const verifyBtn = document.getElementById('verifyBtn');
+      const backBtn = document.getElementById('backToVerify');
+      const step1 = document.querySelector('.step-1');
+      const step2 = document.querySelector('.step-2');
+      const currentPasswordInput = document.getElementById('currentPassword');
+      const toast = document.getElementById('statusMessage');
+
+      function openModal(){ modal.style.display = 'flex'; }
+      function closeModal(){ modal.style.display = 'none'; }
+      function goStep1(){ verifyStep.style.display = ''; updateStep.style.display = 'none'; step1.classList.add('active'); step2.classList.remove('active'); }
+      function goStep2(){ verifyStep.style.display = 'none'; updateStep.style.display = ''; step1.classList.remove('active'); step2.classList.add('active'); }
+
+      async function loadProfile(){
+        try {
+          const res = await fetch('/profile');
+          if (!res.ok) return;
+          const data = await res.json();
+          emailInput.value = data.email || '';
+          passInput.value = '';
+        } catch (_) {}
+      }
+
+      if (profileBtn) profileBtn.onclick = async function(){ await loadProfile(); goStep1(); currentPasswordInput.value = ''; openModal(); };
+      if (closeBtn) closeBtn.onclick = closeModal;
+      if (cancelBtn) cancelBtn.onclick = closeModal;
+      if (modal) modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+      function showToast(type, text){
+        if (!toast) return;
+        toast.className = 'show ' + type;
+        toast.textContent = text;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.classList.remove('show'); setTimeout(() => { toast.style.display = 'none'; }, 400); }, 3000);
+      }
+
+      function setFieldError(inputEl, errorEl, message){
+        if (!inputEl || !errorEl) return;
+        if (message) {
+          inputEl.classList.add('input-invalid');
+          errorEl.textContent = message;
+          errorEl.style.display = 'block';
+        } else {
+          inputEl.classList.remove('input-invalid');
+          errorEl.style.display = 'none';
+        }
+      }
+
+      if (verifyBtn) verifyBtn.onclick = async function(){
+        const currentPassword = currentPasswordInput.value.trim();
+        const currentPasswordError = document.getElementById('currentPasswordError');
+        if (!currentPassword) { setFieldError(currentPasswordInput, currentPasswordError, 'Current password is required.'); return; }
+        setFieldError(currentPasswordInput, currentPasswordError, '');
+        try {
+          const res = await fetch('/profile/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ currentPassword })
+          });
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({ error: 'Verification failed' }));
+            setFieldError(currentPasswordInput, currentPasswordError, data.error || 'Verification failed');
+            return;
+          }
+          showToast('success', 'Verified');
+          goStep2();
+        } catch (_) {
+          setFieldError(currentPasswordInput, currentPasswordError, 'Network error, try again.');
+        }
+      };
+
+      if (backBtn) backBtn.onclick = function(){ goStep1(); };
+
+      function validateEmail(email){
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(String(email).toLowerCase());
+      }
+
+      if (form) form.onsubmit = async function(e){
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const password = passInput.value.trim();
+        const currentPassword = currentPasswordInput.value.trim();
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+
+        let hasError = false;
+        if (!validateEmail(email)) { setFieldError(emailInput, emailError, 'Enter a valid email like name@example.com.'); hasError = true; } else { setFieldError(emailInput, emailError, ''); }
+        if (!password || password.length < 8) { setFieldError(passInput, passwordError, 'Password must be at least 8 characters.'); hasError = true; } else { setFieldError(passInput, passwordError, ''); }
+        if (!currentPassword) { goStep1(); const currentPasswordError = document.getElementById('currentPasswordError'); setFieldError(currentPasswordInput, currentPasswordError, 'Current password is required.'); return; }
+        if (hasError) return;
+        try {
+          const res = await fetch('/profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, currentPassword })
+          });
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({ error: 'Failed updating profile' }));
+            if ((data.error || '').toLowerCase().includes('email')) setFieldError(emailInput, emailError, data.error);
+            else if ((data.error || '').toLowerCase().includes('password')) setFieldError(passInput, passwordError, data.error);
+            else showToast('error', data.error || 'Failed updating profile');
+            return;
+          }
+          showToast('success', 'Profile updated');
+          closeModal();
+        } catch (_) {
+          showToast('error', 'Network error updating profile');
+        }
       };
     })();
   </script>

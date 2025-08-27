@@ -113,12 +113,20 @@ async function processUrls(urls, name, sessionId, startTime) {
             progress.activities.push({ type: 'info', message: `Starting to scrape: ${url}` });
 
             console.log(`Scraping: ${url}`);
-            const scrapedLinks = await scrapeLinksFromUrl(url);
+            const scrapedLinks = await scrapeLinksFromUrl(url, {
+                onRetry: ({ attempt, maxAttempts, message }) => {
+                    progress.activities.push({ type: 'warning', message: `Retry ${attempt}/${maxAttempts} after timeout: ${message}` });
+                }
+            });
             allScrapedLinks.push({ scraped_links: scrapedLinks });
             
             progress.urlsProcessed++;
             progress.scrapingProgress = Math.round((progress.urlsProcessed / progress.totalUrls) * 100);
-            progress.activities.push({ type: 'success', message: `Successfully scraped: ${url} (${scrapedLinks.length} links found)` });
+            if (scrapedLinks.length > 0) {
+                progress.activities.push({ type: 'success', message: `Successfully scraped: ${url} (${scrapedLinks.length} links found)` });
+            } else {
+                progress.activities.push({ type: 'error', message: `Failed to scrape: ${url}` });
+            }
         }
 
         if (progress.terminal) return;
@@ -128,17 +136,25 @@ async function processUrls(urls, name, sessionId, startTime) {
         // Calculate total expected files
         let totalExpectedFiles = 0;
         let totalVideosToMute = 0;
+        let totalImages = 0;
+        let totalVideos = 0;
         for (const item of allScrapedLinks) {
             if (!item.scraped_links) continue;
             const hdLink = item.scraped_links.find(l => l.type.includes('1080p'));
             const coverLink = item.scraped_links.find(l => l.type.includes('Cover'));
-            if (hdLink) totalExpectedFiles++;
-            if (coverLink) totalExpectedFiles++;
-            if (hdLink) totalVideosToMute++;
+            if (hdLink) { totalExpectedFiles++; totalVideos++; totalVideosToMute++; }
+            if (coverLink) { totalExpectedFiles++; totalImages++; }
         }
+
+        // Track counts for UI
+        progress.totalImages = totalImages;
+        progress.totalVideos = totalVideos;
 
         // Track how many videos to mute for progress
         progress.videosToMute = totalVideosToMute;
+        // Initialize mute progress counters
+        progress.videosMuted = 0;
+        progress.muteProgress = 0;
 
         // Download files with progress tracking
         await downloadWallpaper(allScrapedLinks, name, (downloadedFiles, fileInfo) => {

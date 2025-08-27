@@ -891,6 +891,65 @@
       background: #fff;
     }
 
+    /* Profile Modal enhancements */
+    .profile-modal .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .profile-modal .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .profile-modal .step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #edf2f7;
+      color: #4a5568;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .profile-modal .step.active {
+      background: #3182ce;
+      color: #fff;
+    }
+    .profile-modal .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .profile-modal .btn {
+      font-size: 15px;
+    }
+    .profile-modal .btn-primary,
+    .profile-modal .btn-secondary {
+      padding: 10px 18px;
+      box-shadow: none;
+    }
+    .profile-modal .hint {
+      font-size: 12px;
+      color: #718096;
+      margin-top: 6px;
+    }
+    .profile-modal .field-error {
+      margin-top: 6px;
+      color: #e60023;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .profile-modal .input-invalid {
+      border-color: #e60023 !important;
+      box-shadow: 0 0 0 3px rgba(230, 0, 35, 0.12) !important;
+      background: #fff5f5 !important;
+    }
+
     /* Responsive adjustments */
     @media (max-width: 1100px) {
       .progress-section,
