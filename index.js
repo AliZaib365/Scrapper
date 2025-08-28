@@ -6,6 +6,7 @@ require('dotenv').config();
 
 const { router: scrapeRouter } = require('./routes/scrape');
 const { authRouter, requireAuth } = require('./routes/auth');
+const { ensureSeedUserFromEnv, getDb } = require('./services/auth');
 
 const app = express();
 const PORT = 3000;
@@ -33,6 +34,10 @@ app.get('/', requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT,  () => {
+app.listen(PORT,  async () => {
+    try {
+        await getDb();
+        await ensureSeedUserFromEnv();
+    } catch (_) {}
     console.log(`Server running at http://localhost:${PORT}`);
 });
