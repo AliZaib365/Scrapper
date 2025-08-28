@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
-const { muteMp4 } = require('./video');
+const { processVideo } = require('./video');
 
 const outputDirLive = './assets/wallpaper/LiveWallpapers';
 const outputDirStatic = './assets/wallpaper/StaticWallpapers';
@@ -84,7 +84,7 @@ async function downloadWallpaper(allScrapedLinks, title, progressCallback, onMut
             await downloadFile(hdLink.downloadLink, tempFile);
 
             console.log(`Muting: ${tempFile} -> ${finalFile}`);
-            await muteMp4(tempFile, finalFile);
+            await processVideo(tempFile, finalFile);
 
             if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
 
