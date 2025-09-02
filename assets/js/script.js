@@ -357,7 +357,40 @@ function trackProgress(sessionId) {
             downloadZipWrap.style.display = '';
             downloadZipBtn.disabled = false;
             downloadZipBtn.onclick = () => {
-              window.location.href = `/scrape/download/${lastSessionId}`;
+              try {
+                downloadZipBtn.disabled = true;
+                downloadZipBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing ZIP...';
+                fetch(`/scrape/download/${lastSessionId}`, { credentials: 'same-origin' })
+                  .then(async (res) => {
+                    if (!res.ok) {
+                      // Try to parse error text/json for message
+                      let msg = `Download failed (${res.status})`;
+                      try { const t = await res.text(); if (t) msg = t; } catch (_) {}
+                      throw new Error(msg);
+                    }
+                    return res.blob();
+                  })
+                  .then((blob) => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'wallpapers.zip';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+                  })
+                  .catch((err) => {
+                    try { showMessage('error', String(err && err.message || err)); } catch (_) {}
+                  })
+                  .finally(() => {
+                    downloadZipBtn.disabled = false;
+                    downloadZipBtn.innerHTML = '<i class="fas fa-file-archive"></i> Download ZIP';
+                  });
+              } catch (_) {
+                downloadZipBtn.disabled = false;
+                downloadZipBtn.innerHTML = '<i class="fas fa-file-archive"></i> Download ZIP';
+              }
             };
           }
           setSubmitting(false);
