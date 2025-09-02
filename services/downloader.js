@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
-const { processVideo } = require('./video');
+const { processVideo, isValidVideo } = require('./video');
 
 const outputDirLive = './assets/wallpaper/LiveWallpapers';
 const outputDirStatic = './assets/wallpaper/StaticWallpapers';
@@ -26,14 +26,23 @@ function getUniqueSubdir(baseDir, desiredName) {
     return { fullPath, folderName };
 }
 
-async function downloadFile(url, outputPath) {
-    const response = await axios({ url, method: 'GET', responseType: 'stream' });
-    return new Promise((resolve, reject) => {
-        const writer = fs.createWriteStream(outputPath);
-        response.data.pipe(writer);
-        writer.on('finish', resolve);
-        writer.on('error', reject);
-    });
+async function downloadFile(url, outputPath, attempt = 1) {
+    try {
+        const response = await axios({ url, method: 'GET', responseType: 'stream', timeout: 30000, maxRedirects: 5 });
+        return new Promise((resolve, reject) => {
+            const writer = fs.createWriteStream(outputPath);
+            response.data.pipe(writer);
+            writer.on('finish', resolve);
+            writer.on('error', reject);
+        });
+    } catch (e) {
+        if (attempt < 3) {
+            console.warn(`Download failed (attempt ${attempt}) for ${url}. Retrying...`);
+            await new Promise(r => setTimeout(r, 500 * attempt));
+            return downloadFile(url, outputPath, attempt + 1);
+        }
+        throw e;
+    }
 }
 
 function toWebPath(absPath) {
@@ -84,7 +93,13 @@ async function downloadWallpaper(allScrapedLinks, title, progressCallback, onMut
             await downloadFile(hdLink.downloadLink, tempFile);
 
             console.log(`Muting: ${tempFile} -> ${finalFile}`);
-            await processVideo(tempFile, finalFile);
+            // Validate before processing to avoid ffmpeg invalid data errors
+            const ok = await isValidVideo(tempFile);
+            if (!ok) {
+                console.warn(`Invalid video downloaded (will skip): ${tempFile}`);
+            } else {
+                await processVideo(tempFile, finalFile);
+            }
 
             if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
 

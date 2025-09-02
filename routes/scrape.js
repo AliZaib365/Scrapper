@@ -40,12 +40,33 @@ router.post('/', async (req, res) => {
     }
 
     try {
+        const normalizePinUrl = (input) => {
+            if (typeof input !== 'string') return input;
+            try {
+                const u = new URL(input);
+                if (!u.hostname.includes('pinterest.com')) return input;
+                const parts = u.pathname.split('/').filter(Boolean);
+                const pinIndex = parts.indexOf('pin');
+                if (pinIndex !== -1 && parts[pinIndex + 1]) {
+                    const candidate = parts[pinIndex + 1];
+                    const match = candidate.match(/(\d{6,})/);
+                    if (match) {
+                        return `${u.protocol}//${u.host}/pin/${match[1]}/`;
+                    }
+                }
+                return input;
+            } catch (_) {
+                return input;
+            }
+        };
+
         const startTime = Date.now();
         const sessionId = Date.now().toString();
         const allScrapedLinks = [];
+        const normalizedUrls = urls.map(u => normalizePinUrl(u));
         
         // Count only valid Pinterest URLs (including pin.it short links) for progress denominator
-        const validUrlsCount = urls.filter(u => {
+        const validUrlsCount = normalizedUrls.filter(u => {
             return typeof u === 'string' && (u.includes('pinterest.com') || u.includes('pin.it'));
         }).length;
         
@@ -72,7 +93,7 @@ router.post('/', async (req, res) => {
         });
 
         // Continue processing in background
-        processUrls(urls, name, sessionId, startTime);
+        processUrls(normalizedUrls, name, sessionId, startTime);
 
     } catch (error) {
         console.error(error);
@@ -87,9 +108,31 @@ async function processUrls(urls, name, sessionId, startTime) {
     const allScrapedLinks = [];
 
     try {
+        const normalizePinUrl = (input) => {
+            if (typeof input !== 'string') return input;
+            try {
+                const u = new URL(input);
+                if (!u.hostname.includes('pinterest.com')) return input;
+                const parts = u.pathname.split('/').filter(Boolean);
+                const pinIndex = parts.indexOf('pin');
+                if (pinIndex !== -1 && parts[pinIndex + 1]) {
+                    const candidate = parts[pinIndex + 1];
+                    const match = candidate.match(/(\d{6,})/);
+                    if (match) {
+                        return `${u.protocol}//${u.host}/pin/${match[1]}/`;
+                    }
+                }
+                return input;
+            } catch (_) {
+                return input;
+            }
+        };
+
+        const urlsNormalized = urls.map(u => normalizePinUrl(u));
+
         // Skip invalid URLs, log them, and proceed with valid ones (allow pin.it short links)
-        const validUrls = urls.filter(u => typeof u === 'string' && (u.includes('pinterest.com') || u.includes('pin.it')));
-        const invalidUrls = urls.filter(u => typeof u === 'string' && !(u.includes('pinterest.com') || u.includes('pin.it')));
+        const validUrls = urlsNormalized.filter(u => typeof u === 'string' && (u.includes('pinterest.com') || u.includes('pin.it')));
+        const invalidUrls = urlsNormalized.filter(u => typeof u === 'string' && !(u.includes('pinterest.com') || u.includes('pin.it')));
 
         // Log invalid ones
         for (const bad of invalidUrls) {
