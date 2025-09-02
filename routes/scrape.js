@@ -44,8 +44,10 @@ router.post('/', async (req, res) => {
         const sessionId = Date.now().toString();
         const allScrapedLinks = [];
         
-        // Count only valid Pinterest URLs for progress denominator
-        const validUrlsCount = urls.filter(u => typeof u === 'string' && u.includes('pinterest.com')).length;
+        // Count only valid Pinterest URLs (including pin.it short links) for progress denominator
+        const validUrlsCount = urls.filter(u => {
+            return typeof u === 'string' && (u.includes('pinterest.com') || u.includes('pin.it'));
+        }).length;
         
         // Initialize progress tracking
         const progress = {
@@ -85,19 +87,19 @@ async function processUrls(urls, name, sessionId, startTime) {
     const allScrapedLinks = [];
 
     try {
-        // Skip invalid URLs, log them, and proceed with valid ones
-        const validUrls = urls.filter(u => typeof u === 'string' && u.includes('pinterest.com'));
-        const invalidUrls = urls.filter(u => typeof u === 'string' && !u.includes('pinterest.com'));
+        // Skip invalid URLs, log them, and proceed with valid ones (allow pin.it short links)
+        const validUrls = urls.filter(u => typeof u === 'string' && (u.includes('pinterest.com') || u.includes('pin.it')));
+        const invalidUrls = urls.filter(u => typeof u === 'string' && !(u.includes('pinterest.com') || u.includes('pin.it')));
 
         // Log invalid ones
         for (const bad of invalidUrls) {
-            progress.activities.push({ type: 'error', message: `Skipped invalid URL (not Pinterest): ${bad}` });
+            progress.activities.push({ type: 'error', message: `Skipped invalid URL (not Pinterest/pin.it): ${bad}` });
         }
 
         // If no valid URLs at all, end with error
         if (validUrls.length === 0) {
             progress.status = 'Error';
-            progress.activities.push({ type: 'error', message: 'No valid Pinterest URLs to process.' });
+            progress.activities.push({ type: 'error', message: 'No valid Pinterest or pin.it URLs to process.' });
             progress.terminal = true;
             setTimeout(() => progressSessions.delete(sessionId), 30000);
             return;
