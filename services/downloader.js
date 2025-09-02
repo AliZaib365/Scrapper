@@ -105,6 +105,12 @@ async function downloadWallpaper(allScrapedLinks, title, progressCallback, onMut
             if (progressCallback) progressCallback(downloadedFiles, { url: toWebPath(path.join(staticTargetDir, fileName)), kind: 'image', title: safeTitle });
         }
     }
+
+    // Return created target directories so caller can reference them (for zipping, etc.)
+    return {
+        liveTargetDir,
+        staticTargetDir
+    };
 }
 
 

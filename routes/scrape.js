@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const router = express.Router();
+const archiver = require('archiver');
 
 // Store progress for each session
 const progressSessions = new Map();
@@ -157,7 +158,7 @@ async function processUrls(urls, name, sessionId, startTime) {
         progress.muteProgress = 0;
 
         // Download files with progress tracking
-        await downloadWallpaper(allScrapedLinks, name, (downloadedFiles, fileInfo) => {
+        const createdDirs = await downloadWallpaper(allScrapedLinks, name, (downloadedFiles, fileInfo) => {
             if (progress.terminal) return;
             progress.filesDownloaded = downloadedFiles;
             progress.downloadProgress = totalExpectedFiles > 0 ? Math.round((downloadedFiles / totalExpectedFiles) * 100) : 0;
@@ -172,6 +173,10 @@ async function processUrls(urls, name, sessionId, startTime) {
             progress.muteProgress = progress.videosToMute > 0 ? Math.round((progress.videosMuted / progress.videosToMute) * 100) : 0;
             progress.activities.push({ type: 'success', message: `Muted ${progress.videosMuted}/${progress.videosToMute} videos` });
         });
+
+        // Save created directories and title for potential zipping
+        progress.downloadDirs = createdDirs;
+        progress.title = name;
 
         const executionTime = ((Date.now() - startTime) / 1000).toFixed(2);
         progress.status = 'Completed';
@@ -236,5 +241,44 @@ router.get('/wallpapers', (req, res) => {
     } catch (e) {
         console.error('Failed to list wallpapers', e);
         res.status(500).json({ error: 'Failed to list wallpapers' });
+    }
+});
+
+// Stream a ZIP of the current session's downloaded files
+router.get('/download/:sessionId', async (req, res) => {
+    try {
+        const { sessionId } = req.params;
+        const session = progressSessions.get(sessionId);
+        if (!session) {
+            return res.status(404).json({ error: 'Session not found' });
+        }
+        if (session.status !== 'Completed' || !session.downloadDirs) {
+            return res.status(400).json({ error: 'Session is not ready for download' });
+        }
+
+        const { liveTargetDir, staticTargetDir } = session.downloadDirs || {};
+        if (!liveTargetDir && !staticTargetDir) {
+            return res.status(400).json({ error: 'No files to download' });
+        }
+
+        const zipNameSafe = (session.title || 'wallpapers').replace(/\s+/g, '_');
+        res.setHeader('Content-Type', 'application/zip');
+        res.setHeader('Content-Disposition', `attachment; filename="${zipNameSafe}.zip"`);
+
+        const archive = archiver('zip', { zlib: { level: 9 } });
+        archive.on('error', (err) => { try { res.status(500).end(); } catch (_) {} });
+        archive.pipe(res);
+
+        if (liveTargetDir && fs.existsSync(liveTargetDir)) {
+            archive.directory(liveTargetDir, `LiveWallpapers/${path.basename(liveTargetDir)}`);
+        }
+        if (staticTargetDir && fs.existsSync(staticTargetDir)) {
+            archive.directory(staticTargetDir, `StaticWallpapers/${path.basename(staticTargetDir)}`);
+        }
+
+        await archive.finalize();
+    } catch (e) {
+        console.error('Failed to build ZIP', e);
+        try { res.status(500).json({ error: 'Failed to create ZIP' }); } catch (_) {}
     }
 });

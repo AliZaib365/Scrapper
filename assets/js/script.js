@@ -150,6 +150,19 @@ function setSubmitting(isSubmitting) {
 }
 
 let currentProgressInterval = null;
+let lastSessionId = null;
+const downloadZipWrap = document.getElementById('downloadZipWrap');
+const downloadZipBtn = document.getElementById('downloadZipBtn');
+
+function hideDownloadZip() {
+  try {
+    if (downloadZipWrap) downloadZipWrap.style.display = 'none';
+    if (downloadZipBtn) {
+      downloadZipBtn.disabled = true;
+      downloadZipBtn.onclick = null;
+    }
+  } catch (_) {}
+}
 let lastActivityCount = 0;
 
 function addUrlRow(isInitial = false) {
@@ -258,6 +271,7 @@ document.getElementById('streamForm').onsubmit = function (e) {
 
   // Submit the form and start progress tracking
   setSubmitting(true);
+  hideDownloadZip();
   fetch('/scrape', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -273,6 +287,7 @@ document.getElementById('streamForm').onsubmit = function (e) {
 
       // Start progress tracking
       if (data.sessionId) {
+        lastSessionId = data.sessionId;
         trackProgress(data.sessionId);
       } else {
         setSubmitting(false);
@@ -322,6 +337,11 @@ function trackProgress(sessionId) {
       updateProgress(progress);
       renderCurrentSession(progress.currentFiles);
 
+      // Ensure ZIP button stays hidden until completion
+      if (progress.status !== 'Completed') {
+        hideDownloadZip();
+      }
+
       // Check if completed or error
       if (progress.status === 'Completed' || progress.status === 'Error') {
         clearInterval(currentProgressInterval);
@@ -332,6 +352,14 @@ function trackProgress(sessionId) {
           resetForm();
           document.getElementById('currentStatus').textContent = 'Completed';
           document.getElementById('currentStatus').className = 'progress-status completed';
+          // Show Download ZIP button
+          if (downloadZipWrap && downloadZipBtn && lastSessionId) {
+            downloadZipWrap.style.display = '';
+            downloadZipBtn.disabled = false;
+            downloadZipBtn.onclick = () => {
+              window.location.href = `/scrape/download/${lastSessionId}`;
+            };
+          }
           setSubmitting(false);
         } else {
           if (!hasShownErrorToast) {
@@ -340,6 +368,7 @@ function trackProgress(sessionId) {
           }
           document.getElementById('currentStatus').textContent = 'Error';
           document.getElementById('currentStatus').className = 'progress-status error';
+          hideDownloadZip();
           setSubmitting(false);
         }
       }
