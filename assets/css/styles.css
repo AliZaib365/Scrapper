@@ -116,6 +116,31 @@
       color: #a0aec0;
     }
 
+    .input-group textarea {
+      width: 100%;
+      padding: 18px 24px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: #f8fafc;
+      color: #4a5568;
+      resize: vertical;
+      min-height: 140px;
+      line-height: 1.5;
+    }
+
+    .input-group textarea:focus {
+      outline: none;
+      border-color: #e60023;
+      box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.15);
+      background: #fff;
+    }
+
+    .input-group textarea::placeholder {
+      color: #a0aec0;
+    }
+
     .urls-container {
       margin-bottom: 30px;
     }
@@ -301,6 +326,10 @@
       
       .input-group input {
         padding: 16px 20px;
+      }
+      .input-group textarea {
+        padding: 16px 20px;
+        min-height: 120px;
       }
     }
 

@@ -53,11 +53,11 @@
           <input type="text" id="nameInput" placeholder="Enter your name" required>
         </div>
 
-        <div class="urls-container" id="urlsContainer"></div>
-
-        <button type="button" class="btn btn-secondary" id="addUrlBtn">
-          <i class="fas fa-plus-circle"></i> Add Another URL
-        </button>
+        <div class="input-group">
+          <label for="urlsInput"><i class="fas fa-link"></i> URLs</label>
+          <textarea id="urlsInput" placeholder="Paste one or many Pinterest URLs. Separate with commas, spaces, or new lines." rows="5"></textarea>
+          <div class="hint" style="margin-top:8px;color:#718096;font-size:14px;">Example: https://pin.it/abc123, https://www.pinterest.com/pin/..., https://www.pinterest.com/board/...<br/>You can paste multiple lines.</div>
+        </div>
 
         <div class="form-footer">
           <button type="submit" class="btn btn-primary" id="createBtn">
@@ -155,14 +155,7 @@
     </div>
   </div>
 
-  <template id="urlRowTemplate">
-    <div class="url-row">
-      <span class="url-label"></span>
-      <!-- Set type to url, add pattern for validation -->
-      <input type="url" class="url-input" placeholder="Enter Pinterest URL" required pattern="https?://.+">
-      <button type="button" class="remove-btn">Remove</button>
-    </div>
-  </template>
+  
 
   <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true">
     <div class="lightbox-content">
