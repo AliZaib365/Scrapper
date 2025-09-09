@@ -165,8 +165,11 @@ let lastActivityCount = 0;
 
 function parseUrls(inputText) {
   if (!inputText) return [];
-  const parts = inputText
-    .split(/\s+|,|\n|\r+/g)
+  // First, split by implicit boundaries between concatenated URLs (next http/https)
+  const chunks = (inputText.match(/https?:\/\/[\s\S]*?(?=(https?:\/\/)|$)/g) || []);
+  // Then, also split each chunk by common delimiters (spaces, commas, new lines)
+  const parts = chunks
+    .flatMap(c => c.split(/\s+|,|\n|\r+/g))
     .map(s => s.trim())
     .filter(Boolean);
   // Deduplicate while preserving order
