@@ -12,6 +12,31 @@ function ffprobeAsync(filePath) {
     });
 }
 
+function getVideoDurationSeconds(ffprobeData) {
+    const stream = ffprobeData.streams.find(s => s.codec_type === 'video');
+    return stream ? parseFloat(stream.duration || ffprobeData.format.duration) : 0;
+}
+async function computeTrimOptions(inputPath) {
+    const probe = await ffprobeAsync(inputPath);
+    if (!probe.ok) throw new Error('Invalid video');
+    const duration = getVideoDurationSeconds(probe.data);
+
+    let startAt = 0;
+    let takeFor = duration;
+
+    if (duration > 15) {
+        // “remaining after 15” = duration - 15
+        const remaining = duration - 15;
+        if (remaining > 5) {
+            startAt = 5; // skip 5s from start
+        }
+        takeFor = 15;
+    }
+
+    return { startAt, takeFor, duration };
+}
+
+
 async function isValidVideo(inputPath) {
     try {
         const stat = require('fs').statSync(inputPath);
@@ -23,16 +48,15 @@ async function isValidVideo(inputPath) {
     return probe.ok;
 }
 
-function encodeWithSafeFlags(inputPath, outputPath) {
+function encodeWithSafeFlags(inputPath, outputPath, startAt = 0, takeFor = 15) {
     return new Promise((resolve, reject) => {
-        ffmpeg(inputPath)
+        const cmd = ffmpeg(inputPath)
             .inputOptions([
                 '-err_detect', 'ignore_err',
                 '-fflags', '+genpts+discardcorrupt',
                 '-analyzeduration', '200M',
                 '-probesize', '200M'
             ])
-            .duration(29.5)
             .videoCodec('libx264')
             .noAudio()
             .outputOptions([
@@ -42,10 +66,14 @@ function encodeWithSafeFlags(inputPath, outputPath) {
                 '-bufsize 4000k',
                 '-movflags +faststart',
                 '-avoid_negative_ts make_zero'
-            ])
-            .on('start', (cmd) => { console.log('FFmpeg command:', cmd); })
+            ]);
+
+        if (startAt > 0) cmd.seekInput(startAt);
+        cmd.duration(takeFor);
+
+        cmd.on('start', c => console.log('FFmpeg command:', c))
             .on('end', () => resolve(outputPath))
-            .on('error', (err) => reject(err))
+            .on('error', err => reject(err))
             .save(outputPath);
     });
 }
@@ -73,16 +101,18 @@ function remuxNoAudio(inputPath, outputPath) {
 }
 
 async function processVideo(inputPath, outputPath) {
-    const valid = await isValidVideo(inputPath);
-    if (!valid) {
-        throw new Error('Downloaded file is not a valid video (ffprobe failed or too small)');
-    }
-    try {
-        return await encodeWithSafeFlags(inputPath, outputPath);
-    } catch (e1) {
-        console.warn('Encode failed, attempting remux fallback:', e1?.message || e1);
-        return await remuxNoAudio(inputPath, outputPath);
-    }
+  const valid = await isValidVideo(inputPath);
+  if (!valid) throw new Error('Invalid video');
+
+  const { startAt, takeFor } = await computeTrimOptions(inputPath);
+
+  try {
+    return await encodeWithSafeFlags(inputPath, outputPath, startAt, takeFor);
+  } catch (e1) {
+    console.warn('Encode failed, attempting remux fallback:', e1?.message || e1);
+    return await remuxNoAudio(inputPath, outputPath);
+  }
 }
+
 
 module.exports = { processVideo, isValidVideo };
