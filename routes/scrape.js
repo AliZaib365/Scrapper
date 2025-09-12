@@ -9,16 +9,16 @@ const archiver = require('archiver');
 
 // Store progress for each session
 const progressSessions = new Map();
-
-// Clean up old sessions (older than 1 hour)
+ 
+// Clean up old sessions (older than 3 hours)
 setInterval(() => {
     const now = Date.now();
     for (const [sessionId, session] of progressSessions.entries()) {
-        if (now - parseInt(sessionId) > 3600000) { // 1 hour
+        if (now - parseInt(sessionId) > 3 * 60 * 60 * 1000) { // 3 hours
             progressSessions.delete(sessionId);
         }
     }
-}, 300000); // Check every 5 minutes
+}, 300000); // Check every 5 minutes 
 
 // GET endpoint to check progress
 router.get('/progress/:sessionId', (req, res) => {
@@ -144,7 +144,7 @@ async function processUrls(urls, name, sessionId, startTime) {
             progress.status = 'Error';
             progress.activities.push({ type: 'error', message: 'No valid Pinterest or pin.it URLs to process.' });
             progress.terminal = true;
-            setTimeout(() => progressSessions.delete(sessionId), 30000);
+            setTimeout(() => progressSessions.delete(sessionId), 3 * 60 * 60 * 1000);
             return;
         }
 
@@ -227,14 +227,14 @@ async function processUrls(urls, name, sessionId, startTime) {
         progress.status = 'Completed';
         progress.activities.push({ type: 'success', message: `Scraping & download completed in ${executionTime} seconds` });
         progress.terminal = true;
-        setTimeout(() => progressSessions.delete(sessionId), 30000);
+        setTimeout(() => progressSessions.delete(sessionId), 3 * 60 * 60 * 1000);
         
     } catch (error) {
         console.error(error);
         progress.status = 'Error';
         progress.activities.push({ type: 'error', message: 'Processing failed: ' + error.message });
         progress.terminal = true;
-        setTimeout(() => progressSessions.delete(sessionId), 30000);
+        setTimeout(() => progressSessions.delete(sessionId), 3 * 60 * 60 * 1000);
     }
 }
 
