@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Voicy Scraper</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="icon" type="image/png" href="assets/viocy_favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="assets/viocy_favicon/favicon.svg" />
+    <link rel="shortcut icon" href="assets/favicon/viocy_favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/viocy_favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="assets/viocy_favicon/site.webmanifest" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #8A2BE2;
+            --secondary: #5D3FD3;
+            --accent: #FF44CC;
+            --light: #FFFFFF;
+            --dark: #1A1A2E;
+            --success: #00CC99;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-dark: rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), #2575fc);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 2rem;
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-bubbles li {
+            position: absolute;
+            list-style: none;
+            display: block;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.15);
+            bottom: -160px;
+            border-radius: 50%;
+            animation: square 25s infinite;
+            transition-timing-function: linear;
+        }
+
+        .bg-bubbles li:nth-child(1) {
+            left: 10%;
+            animation-delay: 0s;
+            width: 80px;
+            height: 80px;
+        }
+
+        .bg-bubbles li:nth-child(2) {
+            left: 20%;
+            animation-delay: 2s;
+            animation-duration: 17s;
+            width: 60px;
+            height: 60px;
+        }
+
+        .bg-bubbles li:nth-child(3) {
+            left: 25%;
+            animation-delay: 4s;
+        }
+
+        .bg-bubbles li:nth-child(4) {
+            left: 40%;
+            animation-delay: 0s;
+            animation-duration: 22s;
+            width: 100px;
+            height: 100px;
+        }
+
+        .bg-bubbles li:nth-child(5) {
+            left: 70%;
+            animation-delay: 3s;
+        }
+
+        .bg-bubbles li:nth-child(6) {
+            left: 80%;
+            animation-delay: 2s;
+            width: 120px;
+            height: 120px;
+        }
+
+        .bg-bubbles li:nth-child(7) {
+            left: 32%;
+            animation-delay: 6s;
+            width: 70px;
+            height: 70px;
+        }
+
+        .bg-bubbles li:nth-child(8) {
+            left: 55%;
+            animation-delay: 8s;
+            animation-duration: 18s;
+            width: 40px;
+            height: 40px;
+        }
+
+        .bg-bubbles li:nth-child(9) {
+            left: 25%;
+            animation-delay: 9s;
+            animation-duration: 20s;
+            width: 50px;
+            height: 50px;
+        }
+
+        .bg-bubbles li:nth-child(10) {
+            left: 90%;
+            animation-delay: 11s;
+            width: 90px;
+            height: 90px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 500px;
+            background: var(--glass);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            padding: 2.5rem;
+            text-align: center;
+            color: var(--light);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            animation: fadeIn 1s ease forwards, float 6s ease-in-out infinite;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            transform: rotate(30deg);
+            z-index: -1;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h1 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            display: inline-block;
+        }
+
+        .card h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 1rem 1.2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            background: var(--glass-dark);
+            color: var(--light);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        input:focus {
+            background: rgba(0, 0, 0, 0.25);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 0 2px var(--accent);
+        }
+
+        button {
+            padding: 1rem 1.8rem;
+            background: var(--light);
+            color: var(--primary);
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            background: var(--accent);
+            color: var(--light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .progress,
+        .result {
+            margin-top: 1.5rem;
+            min-height: 2.5rem;
+            font-weight: 500;
+            padding: 1rem;
+            border-radius: 12px;
+            background: var(--glass-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .progress {
+            color: #FFD700;
+        }
+
+        .result {
+            color: var(--success);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: var(--light);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-right: 0.5rem;
+        }
+
+        a {
+            color: var(--light);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--success);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        a i {
+            margin-right: 0.5rem;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes square {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 204, 153, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(0, 204, 153, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 204, 153, 0);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .card {
+                padding: 1.8rem;
+            }
+
+            .card h1 {
+                font-size: 1.6rem;
+            }
+
+            button,
+            input {
+                width: 100%;
+            }
+
+            .input-group {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <ul class="bg-bubbles">
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+    </ul>
+
+    <div class="card">
+        <h1>Download Voicy Sounds</h1>
+        <div class="input-group">
+            <input id="prompt" placeholder="Enter keyword e.g. funny, Sad, or Gun" required>
+            <input id="limit" type="number" placeholder="Limit (default 5)" min="1" required>
+            <button onclick="scrape()">
+                <i class="fas fa-download"></i> Scrape
+            </button>
+        </div>
+        <div class="progress" id="progress">Rest</div>
+        <div class="result" id="result">Rest</div>
+    </div>
+
+    <script>
+        let evtSource;
+        async function scrape() {
+            const prompt = document.getElementById('prompt').value.trim();
+            let limit = document.getElementById('limit').value.trim();
+            limit = limit ? parseInt(limit) : 5;
+
+            if (!prompt) {
+                document.getElementById('progress').textContent = 'Please enter a keyword!';
+                document.getElementById('progress').style.color = '#FF6B6B';
+                return;
+            }
+
+            if (evtSource) evtSource.close();
+
+            document.getElementById('progress').innerHTML = '';
+            document.getElementById('progress').style.color = '#FFD700';
+            document.getElementById('result').innerHTML = '<div class="spinner"></div> Starting…';
+
+            try {
+                const res = await fetch('/voicyscrape', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, limit })
+                });
+
+                if (!res.ok) {
+                    throw new Error('Server error: ' + res.status);
+                }
+
+                const { id } = await res.json();
+                evtSource = new EventSource('/voicyscrape/voicyprogress/' + id);
+
+                evtSource.onmessage = function (e) {
+                    const data = JSON.parse(e.data);
+                    if (data.type === 'status') {
+                        document.getElementById('progress').textContent = data.message;
+                    }
+                    if (data.type === 'download') {
+                        document.getElementById('progress').textContent =
+                            `Downloading ${data.current}/${data.total}: ${data.title}`;
+                    }
+                    if (data.type === 'done') {
+                        evtSource.close();
+                        document.getElementById('result').innerHTML =
+                            `<p>Done <br><a href="${data.zip}"><i class="fas fa-file-archive"></i>Download ZIP</a></p>`;
+                        document.getElementById('progress').textContent = 'Completed!';
+                        document.getElementById('progress').style.color = '#00CC99';
+                    }
+                };
+
+                evtSource.onerror = function () {
+                    document.getElementById('progress').textContent = 'Connection error. Please try again.';
+                    document.getElementById('progress').style.color = '#FF6B6B';
+                    document.getElementById('result').innerHTML = '';
+                    evtSource.close();
+                };
+
+            } catch (error) {
+                document.getElementById('progress').textContent = 'Error: ' + error.message;
+                document.getElementById('progress').style.color = '#FF6B6B';
+                document.getElementById('result').innerHTML = '';
+            }
+        }
+
+        // Add event listener for Enter key
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('prompt').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') scrape();
+            });
+
+            document.getElementById('limit').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') scrape();
+            });
+        });
+    </script>
+</body>
+
+</html>
