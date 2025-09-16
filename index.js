@@ -4,6 +4,9 @@ const fs = require('fs');
 
 require('dotenv').config();
 
+const { router: VoicyScrapeRouter } = require('./routes/voicyScrap');
+
+
 const { router: scrapeRouter } = require('./routes/scrape');
 const { authRouter, requireAuth } = require('./routes/auth');
 const { ensureSeedUserFromEnv, getDb } = require('./services/auth');
@@ -29,10 +32,20 @@ app.use('/', authRouter);
 
 // Protected routes
 app.use('/scrape', requireAuth, scrapeRouter);
+app.use('/voicyscrape', requireAuth, VoicyScrapeRouter);
+
+app.get('/pisterest-scraper', requireAuth, (req, res) => {
+    res.sendFile(path.join(__dirname, 'Pinterest/index.html'));
+});
+
+app.get('/voicy-sounds-page', requireAuth, (req, res) => {
+    res.sendFile(path.join(__dirname, 'voicySound/index.html'));
+});
 
 app.get('/', requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
+
 
 app.listen(PORT,  async () => {
     try {

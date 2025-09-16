@@ -2,219 +2,508 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pinterest Scrapper</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Our Services | Premium Data Solutions</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/styles.css">
 
-  <link rel="icon" type="image/png" href="assets/favicon/favicon-96x96.png" sizes="96x96" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
-  <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png" />
-  <link rel="manifest" href="assets/favicon/site.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/mainFavicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="assets/mainFavicon/favicon.svg" />
+  <link rel="shortcut icon" href="assets/mainFavicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/mainFavicon/apple-touch-icon.png" />
+  <link rel="manifest" href="assets/mainFavicon/site.webmanifest" />
 
-  <link rel="icon" type="image/png" href="">
+  <style>
+    :root {
+      --primary: #6e8efb;
+      --secondary: #a777e3;
+      --accent: #ff6b6b;
+      --dark: #1a1a2e;
+      --light: #ffffff;
+      --gray: #f8f9fa;
+      --text-dark: #2d3436;
+      --text-light: #dfe6e9;
+      --card-bg: rgba(255, 255, 255, 0.12);
+      --transition: all 0.3s ease;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header Styles */
+    header {
+      text-align: center;
+      padding: 5rem 1rem 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M0,224L48,213.3C96,203,192,181,288,160C384,139,480,117,576,122.7C672,128,768,160,864,170.7C960,181,1056,171,1152,165.3C1248,160,1344,160,1392,160L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") no-repeat bottom center/cover;
+      z-index: -1;
+    }
+
+    header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(to right, var(--light), #e0e0e0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    header p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+      opacity: 0.9;
+      font-weight: 300;
+    }
+
+    .header-cta {
+      display: inline-block;
+      padding: 12px 28px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 500;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      transition: var(--transition);
+    }
+
+    .header-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Services Section */
+    .services-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2.5rem;
+      padding: 4rem 2rem;
+    }
+
+    .service-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(12px);
+      transition: var(--transition);
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+      z-index: -1;
+      transform: translateY(100%);
+      transition: var(--transition);
+    }
+
+    .service-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .service-card:hover::before {
+      transform: translateY(0);
+    }
+
+    .service-icon {
+      font-size: 3.5rem;
+      margin-bottom: 1.5rem;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      transition: var(--transition);
+    }
+
+    .service-card:hover .service-icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .service-card h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      color: var(--light);
+    }
+
+    .service-card p {
+      font-size: 1rem;
+      opacity: 0.9;
+      margin-bottom: 1.5rem;
+      font-weight: 300;
+    }
+
+    .service-link {
+      display: inline-flex;
+      align-items: center;
+      color: var(--light);
+      text-decoration: none;
+      font-weight: 500;
+      opacity: 0.8;
+      transition: var(--transition);
+    }
+
+    .service-link i {
+      margin-left: 8px;
+      transition: var(--transition);
+    }
+
+    .service-link:hover {
+      opacity: 1;
+    }
+
+    .service-link:hover i {
+      transform: translateX(5px);
+    }
+
+    /* Service Detail Sections */
+    .service-section {
+      padding: 6rem 2rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .service-section:nth-child(even) {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .service-content {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 4rem;
+    }
+
+    .service-image {
+      flex: 1;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      transform: perspective(1000px) rotateY(-10deg);
+      transition: var(--transition);
+    }
+
+    .service-image:hover {
+      transform: perspective(1000px) rotateY(0);
+    }
+
+    .service-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .service-text {
+      flex: 1;
+    }
+
+    .service-section h2 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(to right, var(--light), #e0e0e0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .service-section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .feature-list li {
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .feature-list li i {
+      color: var(--accent);
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+
+    .service-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 30px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 500;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      transition: var(--transition);
+    }
+
+    .service-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: rgba(0, 0, 0, 0.1);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .footer-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .copyright {
+      opacity: 0.7;
+      font-size: 0.9rem;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .service-card,
+    .service-section {
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .service-section:nth-child(odd) .service-content {
+      flex-direction: row-reverse;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 900px) {
+      header h1 {
+        font-size: 2.8rem;
+      }
+
+      .service-content {
+        flex-direction: column !important;
+        gap: 2rem;
+      }
+
+      .service-image {
+        transform: none;
+        max-width: 500px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 3rem 1rem 2rem;
+      }
+
+      header h1 {
+        font-size: 2.2rem;
+      }
+
+      header p {
+        font-size: 1rem;
+      }
+
+      .services-container {
+        grid-template-columns: 1fr;
+        padding: 2rem 1rem;
+      }
+
+      .service-card {
+        padding: 2rem 1.5rem;
+      }
+
+      .service-section {
+        padding: 4rem 1.5rem;
+      }
+
+      .service-section h2 {
+        font-size: 2rem;
+      }
+    }
+
+    /* Smooth scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
 </head>
 
 <body>
 
-  <div class="pinterest-grid"></div>
-  
-  <!-- Decorative circles -->
-  <div class="floating-circle circle-1"></div>
-  <div class="floating-circle circle-2"></div>
-  <div class="floating-circle circle-3"></div>
-
-  <!-- Loader overlay -->
-  <div id="loadingOverlay">
-    <div class="pinterest-loader"></div>
-    <p style="margin-top: 20px; font-weight: 600; color: #4a5568;">Processing your request...</p>
-  </div>
-
-  <!-- Toast message -->
-  <div id="statusMessage"></div>
-
-  <div class="full-screen-container">
-    <div class="form-header">
-      <h1><i class="fas fa-link"></i> Pinterest Scrapper</h1>
-      <p>Paste your Pinterest pin or board links below we’ll fetch crisp images and videos, organize them into tidy folders, and show elegant, real‑time progress as everything downloads.</p>
-      <div style="margin-top:10px; display:flex; gap:8px;">
-        <button type="button" class="btn btn-secondary" id="profileBtn"><i class="fas fa-user-cog"></i> Profile</button>
-        <button type="button" class="btn btn-secondary" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
-      </div>
+  <header>
+    <div class="container">
+      <h1>Premium Data Solutions</h1>
+      <p>Harness the power of data with our advanced scraping tools designed for your specific needs</p>
+      <a href="#services" class="header-cta">Explore Services</a>
     </div>
+  </header>
 
-    <div class="form-content">
-      <form id="streamForm">
-        <div class="input-group">
-          <label for="nameInput"><i class="fas fa-user"></i> Name</label>
-          <input type="text" id="nameInput" placeholder="Enter your name" required>
-        </div>
-
-        <div class="input-group">
-          <label for="urlsInput"><i class="fas fa-link"></i> URLs</label>
-          <textarea id="urlsInput" placeholder="Paste one or many Pinterest URLs. Separate with commas, spaces, or new lines." rows="5"></textarea>
-          <div class="hint" style="margin-top:8px;color:#718096;font-size:14px;">Example: https://pin.it/abc123, https://www.pinterest.com/pin/..., https://www.pinterest.com/board/...<br/>You can paste multiple lines.</div>
-        </div>
-
-        <div class="form-footer">
-          <button type="submit" class="btn btn-primary" id="createBtn">
-            <i class="fas fa-cloud-download-alt"></i> Start Scraping
-          </button>
-          <p>Your links will be processed according to their priority order</p>
-        </div>
-      </form>
+  <section id="services" class="services-container">
+    <div class="service-card" onclick="location.href='/pisterest-scraper'">
+      <div class="service-icon">📌</div>
+      <h3>Pinterest Scraper</h3>
+      <p>Extract and download Pinterest content easily with our powerful scraper.</p>
+      <a href="/pisterest-scraper" class="service-link">Learn more <i class="fas fa-arrow-right"></i></a>
     </div>
+    <div class="service-card" onclick="location.href='/voicy-sounds-page'">
+      <div class="service-icon">🔊</div>
+      <h3>Voicy Scraper</h3>
+      <p>Find and download Voicy sound effects quickly and efficiently.</p>
+      <a href="/voicy-sounds-page" class="service-link">Learn more <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </section>
 
-    <!-- Progress Section -->
-    <div class="progress-section" id="progressSection" style="display: none;">
-      <div class="progress-header">
-        <h3><i class="fas fa-chart-line"></i> Progress</h3>
-        <button type="button" class="btn-close" id="closeProgressBtn" title="Close Progress">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-
-      <div class="progress-overview">
-        <div class="progress-item">
-          <span class="progress-label">URLs Processed:</span>
-          <span class="progress-value" id="urlsProcessed">0 / 0</span>
+  <!-- Individual Service Sections -->
+  <section id="pinterest" class="service-section">
+    <div class="container">
+      <div class="service-content">
+        <div class="service-image">
+          <!-- Placeholder for actual image -->
+          <svg viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="500" height="400" fill="#6d8efb33" />
+            <circle cx="250" cy="200" r="80" fill="#6e8efb" />
+            <rect x="150" y="150" width="200" height="100" rx="10" fill="#a777e3" />
+            <text x="250" y="205" text-anchor="middle" fill="white" font-size="24" font-family="Arial">Pinterest</text>
+          </svg>
         </div>
-        <div class="progress-item">
-          <span class="progress-label">Total Images:</span>
-          <span class="progress-value" id="totalImages">0</span>
-        </div>
-        <div class="progress-item">
-          <span class="progress-label">Total Videos:</span>
-          <span class="progress-value" id="totalVideos">0</span>
-        </div>
-        <div class="progress-item">
-          <span class="progress-label">Files Downloaded:</span>
-          <span class="progress-value" id="filesDownloaded">0</span>
-        </div>
-        <div class="progress-item">
-          <span class="progress-label">Videos Muted:</span>
-          <span class="progress-value" id="videosMuted">0</span>
-        </div>
-        <div class="progress-item">
-          <span class="progress-label">Status:</span>
-          <span class="progress-status" id="currentStatus">Ready</span>
-        </div>
-      </div>
-
-      <div class="progress-bars">
-        <div class="progress-group">
-          <label><i class="fas fa-search"></i> Scraping Progress</label>
-          <div class="progress-bar">
-            <div class="progress-fill" id="scrapingProgress"></div>
-          </div>
-          <span class="progress-text" id="scrapingText">0%</span>
-        </div>
-
-        <div class="progress-group download-progress">
-          <label><i class="fas fa-download"></i> Download Progress</label>
-          <div class="progress-bar">
-            <div class="progress-fill" id="downloadProgress"></div>
-          </div>
-          <span class="progress-text" id="downloadText">0%</span>
-        </div>
-        <div class="progress-group mute-progress">
-          <label><i class="fas fa-volume-mute"></i> Video Progress</label>
-          <div class="progress-bar">
-            <div class="progress-fill" id="muteProgress"></div>
-          </div>
-          <span class="progress-text" id="muteText">0%</span>
-        </div>
-      </div>
-
-      <div class="progress-details" id="progressDetails">
-        <h4><i class="fas fa-tasks"></i> Current Activity:</h4>
-        <div class="activity-log" id="activityLog"></div>
-      </div>
-
-      <div class="current-session" id="currentSession" style="margin-top: 16px;">
-        <h4><i class="fas fa-bolt"></i> Current Session Items</h4>
-        <div class="gallery-grid" id="currentSessionGrid"></div>
-        <div id="downloadZipWrap" style="display:none; margin-top:12px;">
-          <button type="button" class="btn btn-primary" id="downloadZipBtn">
-            <i class="fas fa-file-archive"></i> Download ZIP
-          </button>
+        <div class="service-text">
+          <h2>Pinterest Scraper</h2>
+          <p>Our Pinterest Scraper lets you collect pins, boards, and images at lightning speed. Ideal for research,
+            inspiration, and content curation.</p>
+          <ul class="feature-list">
+            <li><i class="fas fa-check-circle"></i> Extract high-quality images and videos</li>
+            <li><i class="fas fa-check-circle"></i> Download entire boards with one click</li>
+            <li><i class="fas fa-check-circle"></i> Schedule automatic scraping sessions</li>
+            <li><i class="fas fa-check-circle"></i> Export data in multiple formats</li>
+          </ul>
+          <a href="/pisterest-scraper" class="service-cta">Try Pinterest Scraper</a>
         </div>
       </div>
     </div>
+  </section>
 
-    <!-- Gallery Section -->
-    <div class="gallery-section" id="gallerySection" style="display: none;">
-      <div class="gallery-header">
-        <h3><i class="fas fa-images"></i> Downloaded Wallpapers</h3>
-        <button type="button" class="btn-secondary" id="refreshGalleryBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
-      </div>
-      <div class="gallery-grid" id="galleryGrid"></div>
-    </div>
-  </div>
-
-  
-
-  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true">
-    <div class="lightbox-content">
-      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close"><i class="fas fa-times"></i></button>
-      <div id="lightboxInner"></div>
-    </div>
-  </div>
-
-  <!-- Profile Modal -->
-  <div class="lightbox-overlay" id="profileModal" role="dialog" aria-modal="true" style="display:none;">
-    <div class="lightbox-content profile-modal" style="max-width:480px; width:100%;">
-      <button type="button" class="lightbox-close" id="profileClose" aria-label="Close"><i class="fas fa-times"></i></button>
-      <div style="background:#fff; padding:22px; border-radius:16px;">
-        <div class="modal-header">
-          <h3 style="margin:0; display:flex; align-items:center; gap:10px; color:#2d3748;"><i class="fas fa-user-cog" style="color:#e60023;"></i> Update Profile</h3>
+  <section id="voicy" class="service-section">
+    <div class="container">
+      <div class="service-content">
+        <div class="service-image">
+          <!-- Placeholder for actual image -->
+          <svg viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="500" height="400" fill="#a777e333" />
+            <circle cx="250" cy="200" r="100" fill="#a777e3" />
+            <path d="M210 180 L290 180 L290 260 L210 260 Z" fill="#6e8efb" />
+            <path d="M180 150 L320 150 L320 180 L290 180 L290 260 L210 260 L210 180 L180 180 Z" fill="#6e8efb" />
+            <circle cx="230" cy="200" r="15" fill="white" />
+            <circle cx="270" cy="200" r="15" fill="white" />
+            <text x="250" y="300" text-anchor="middle" fill="white" font-size="24" font-family="Arial">Voicy</text>
+          </svg>
         </div>
-        <div class="stepper">
-          <span class="step step-1 active"><i class="fas fa-shield-alt"></i> Verify</span>
-          <span class="step step-2"><i class="fas fa-edit"></i> Update</span>
+        <div class="service-text">
+          <h2>Voicy Scraper</h2>
+          <p>The Voicy Scraper finds sound effects and audio clips from Voicy and makes them downloadable in bulk or
+            individually for your creative projects.</p>
+          <ul class="feature-list">
+            <li><i class="fas fa-check-circle"></i> Search and filter by sound category</li>
+            <li><i class="fas fa-check-circle"></i> Bulk download capabilities</li>
+            <li><i class="fas fa-check-circle"></i> High-quality audio preservation</li>
+            <li><i class="fas fa-check-circle"></i> Metadata extraction</li>
+          </ul>
+          <a href="/voicy-sounds-page" class="service-cta">Try Voicy Scraper</a>
         </div>
-        <form id="profileForm">
-          <!-- Step 1: verify current password -->
-          <div id="verifyStep">
-            <div class="input-group">
-              <label for="currentPassword"><i class="fas fa-lock"></i> Current Password</label>
-              <input type="password" id="currentPassword" placeholder="Enter current password" required>
-              <div class="field-error" id="currentPasswordError">Current password is incorrect.</div>
-              <div class="hint">Enter your current password to continue.</div>
-            </div>
-            <div class="actions">
-              <button type="button" class="btn btn-secondary" id="profileCancel">Cancel</button>
-              <button type="button" class="btn btn-primary" id="verifyBtn">Verify</button>
-            </div>
-          </div>
-
-          <!-- Step 2: update email/password -->
-          <div id="updateStep" style="display:none;">
-            <div class="input-group">
-              <label for="profileEmail"><i class="fas fa-envelope"></i> Email</label>
-              <input type="email" id="profileEmail" placeholder="Enter email" required>
-              <div class="field-error" id="emailError">Enter a valid email like name@example.com.</div>
-            </div>
-            <div class="input-group">
-              <label for="profilePassword"><i class="fas fa-lock"></i> New Password</label>
-              <input type="password" id="profilePassword" placeholder="Enter new password" required>
-              <div class="field-error" id="passwordError">Password must be at least 8 characters.</div>
-              <div class="hint">Use at least 8 characters. Avoid common words.</div>
-            </div>
-            <div class="actions">
-              <button type="button" class="btn btn-secondary" id="backToVerify">Back</button>
-              <button type="submit" class="btn btn-primary" id="profileSave">Save</button>
-            </div>
-          </div>
-        </form>
       </div>
     </div>
-  </div>
+  </section>
 
-  <script src="assets/js/script.js"></script>
+  <!-- <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Contact Us</a>
+        <a href="#">Support</a>
+      </div>
+      <p class="copyright">© 2023 Premium Data Solutions. All rights reserved.</p>
+    </div>
+  </footer> -->
 
 </body>
 
