@@ -94,7 +94,7 @@ async function scrapeVoicy(prompt, session, limit = 5) {
         const folder = path.join(downloadDir, safe);
         fs.mkdirSync(folder, { recursive: true });
         if (image) {
-            const imgPath = path.join(folder, 'thumbnail.jpg');
+            const imgPath = path.join(folder, 'thumbnail.webp');
             if (!fs.existsSync(imgPath)) {
                 try { await downloadWithRetries(image, imgPath); } catch (e) { }
             }
