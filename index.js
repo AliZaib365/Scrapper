@@ -5,6 +5,7 @@ const fs = require('fs');
 require('dotenv').config();
 
 const { router: VoicyScrapeRouter } = require('./routes/voicyScrap');
+const { router: Ringsignaler } = require('./routes/ringsignaler');
 
 
 const { router: scrapeRouter } = require('./routes/scrape');
@@ -33,6 +34,7 @@ app.use('/', authRouter);
 // Protected routes
 app.use('/scrape', requireAuth, scrapeRouter);
 app.use('/voicyscrape', requireAuth, VoicyScrapeRouter);
+app.use('/ringsignaler', Ringsignaler);
 
 app.get('/pisterest-scraper', requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'Pinterest/index.html'));
